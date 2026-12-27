@@ -19,8 +19,8 @@ import type {
 } from 'lightweight-charts'
 import type { StudioBox, StudioBoxKind } from '@/lib/api/types/studio'
 import type { Segment } from '@/lib/studio/overlays'
-import { anchorToPixel, extendRay, fibPrice, HANDLE_RADIUS, timeToLogical, type ChartCoords, type Pt } from '@/lib/studio/drawings/anchor'
-import { FIB_LEVELS, type Anchor, type Drawing, type DrawingType } from '@/lib/studio/drawings/model'
+import { anchorToPixel, extendRay, fibPrice, HANDLE_RADIUS, timeToLogical, type ChartCoords, type Pt } from '@/lib/chart/drawings/anchor'
+import { FIB_LEVELS, type Anchor, type Drawing, type DrawingType } from '@/lib/chart/drawings/model'
 import { axisPrice } from '@/lib/chart/candles'
 
 type Target = Parameters<ISeriesPrimitivePaneRenderer['draw']>[0]
@@ -109,6 +109,13 @@ export class BoxesPrimitive implements ISeriesPrimitive<Time> {
   setData(boxes: StudioBox[], segments: Segment[], times: number[]) {
     this._boxes = boxes
     this._segments = segments
+    this._times = times
+    this.updateAllViews()
+    this._p?.requestUpdate()
+  }
+
+  /** Live candles extend the bar list (boxes still active stretch to the newest bar). */
+  setTimes(times: number[]) {
     this._times = times
     this.updateAllViews()
     this._p?.requestUpdate()

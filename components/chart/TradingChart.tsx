@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useMemo } from 'react'
 import {
   createChart,
   type IChartApi,
@@ -9,14 +9,28 @@ import {
   type CandlestickData,
   type SeriesMarker,
   type Time,
-  ColorType,
-  CrosshairMode,
   LineStyle,
 } from 'lightweight-charts'
 import type { OverlayMarker, OverlayPriceLine } from '@/lib/lab/overlay'
 import { useTheme } from 'next-themes'
 import { getChartTheme } from '@/lib/chart-theme'
-import { axisPrice, chartTickLabel, chartTimeLabel, toChartTime } from '@/lib/chart/candles'
+import { toChartTime } from '@/lib/chart/candles'
+import { cn } from '@/lib/utils/cn'
+import type { StudioBox, StudioLine } from '@/lib/api/types/studio'
+import { legendEntries, splitOverlays } from '@/lib/studio/overlays'
+import { BoxesPrimitive, DrawingsPrimitive } from './primitives'
+import { DrawingToolbar } from './drawings/DrawingToolbar'
+import { useDrawingTools } from './drawings/useDrawingTools'
+import {
+  addLineRuns,
+  axisLabelLength,
+  baseChartOptions,
+  clipLinesToTimes,
+  fillLowerPane,
+  lineColor,
+  syncLogicalRanges,
+  timeScaleOptions,
+} from './overlay-series'
 
 // ---------------------------------------------------------------------------
 // REST: fetch historical klines from Binance
@@ -104,6 +118,12 @@ export async function fetchChartKlines(
 // Props
 // ---------------------------------------------------------------------------
 
+/** Indicator drawings from POST /studio/overlays (closed bars only). */
+export interface ChartIndicatorOverlays {
+  lines: StudioLine[]
+  boxes: StudioBox[]
+}
+
 interface TradingChartProps {
   symbol: string      // e.g. "BTCUSDT"
   interval: string    // e.g. "4h"
@@ -116,13 +136,33 @@ interface TradingChartProps {
   markers?: OverlayMarker[]
   /** Strategy overlay: horizontal lines (entry / SL / TP). */
   priceLines?: OverlayPriceLine[]
+  /** Indicator menu: lines (price pane + lower panes), OB / FVG boxes, structure levels. */
+  indicators?: ChartIndicatorOverlays | null
+  /** localStorage key of the drawings (user + symbol + timeframe), shared with Studio. */
+  drawingsKey: string
+  /** Small note in the legend corner (indicator loading / error). */
+  indicatorNote?: string | null
+  /** Height of the whole chart block (main pane + lower panes). */
+  className?: string
 }
+
+const EMPTY_LINES: StudioLine[] = []
+const EMPTY_BOXES: StudioBox[] = []
 
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
 
 /**
+ * Pasar → Chart: TradingView-style candle chart.
+ *
+ *   - live candles (Binance websocket) on a lightweight-charts candle series;
+ *   - drawings with the left toolbar (shared with Studio: same code, same storage);
+ *   - indicator overlays (Studio blocks): price-pane lines, OB / FVG boxes and
+ *     BOS / CHoCH / sweep levels, plus one lower pane per RSI / MACD / ADX group,
+ *     synced bar for bar;
+ *   - Lab strategy markers and price lines (admin simulation) on top.
+ *
  * Candles are stored in real UTC seconds. The chart library prints whatever it is given as
  * UTC, so every time handed to it (history, websocket updates, markers) is shifted to WIB
  * with toChartTime(); the axis and crosshair then read as WIB wall-clock time.
@@ -135,13 +175,26 @@ export function TradingChart({
   source = 'spot',
   markers,
   priceLines,
+  indicators,
+  drawingsKey,
+  indicatorNote,
+  className,
 }: TradingChartProps) {
+  const wrapRef      = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
+  const lowerRefs    = useRef<(HTMLDivElement | null)[]>([])
   const chartRef     = useRef<IChartApi | null>(null)
   const seriesRef    = useRef<ISeriesApi<'Candlestick'> | null>(null)
+  const boxesRef     = useRef<BoxesPrimitive | null>(null)
+  const drawPrimRef  = useRef<DrawingsPrimitive | null>(null)
+  const indicatorSeriesRef = useRef<ISeriesApi<'Line'>[]>([])
+  const lowerWsRef   = useRef<ISeriesApi<'Line'>[]>([])
   const wsRef        = useRef<WebSocket | null>(null)
   const connectWsRef = useRef<() => void>(() => {})
   const priceLineRefs = useRef<IPriceLine[]>([])
+  // Candle open times (UTC s) the drawings and boxes snap to; grows with live candles.
+  const timesRef = useRef<number[]>([])
+  const labelLenRef = useRef(6)
   // Read by the crosshair formatter (daily candles show the date only).
   const dailyRef = useRef(interval === '1d')
   useEffect(() => {
@@ -150,42 +203,27 @@ export function TradingChart({
 
   const { resolvedTheme } = useTheme()
   const isDark = resolvedTheme !== 'light'
+  const theme = getChartTheme(isDark)
+
+  const times = useMemo(() => klines.map((k) => k.time), [klines])
+  const ind = useMemo(() => {
+    const lines = clipLinesToTimes(indicators?.lines ?? EMPTY_LINES, times)
+    return { ...splitOverlays(lines), boxes: indicators?.boxes ?? EMPTY_BOXES }
+  }, [indicators, times])
+  const { priceLines: indLines, segments, lowerGroups, boxes } = ind
+
+  const tools = useDrawingTools({ storageKey: drawingsKey, getTimes: () => timesRef.current, wrapRef })
+  const { attach } = tools
 
   // ── Create / destroy chart ────────────────────────────────────────────────
   useEffect(() => {
-    if (!containerRef.current) return
+    const el = containerRef.current
+    if (!el) return
     const colors = getChartTheme(isDark)
 
-    const chart = createChart(containerRef.current, {
-      layout: {
-        background: { type: ColorType.Solid, color: colors.background },
-        textColor: colors.text,
-        fontFamily: 'var(--font-geist-mono, ui-monospace, monospace)',
-        fontSize: colors.fontSize,
-      },
-      grid: {
-        vertLines: { color: colors.grid },
-        horzLines: { color: colors.grid },
-      },
-      crosshair: {
-        mode: CrosshairMode.Normal,
-        vertLine: { color: colors.crosshair, labelBackgroundColor: colors.labelBg },
-        horzLine: { color: colors.crosshair, labelBackgroundColor: colors.labelBg },
-      },
-      rightPriceScale: {
-        borderColor: colors.border,
-      },
-      timeScale: {
-        borderColor: colors.border,
-        timeVisible: true,
-        secondsVisible: false,
-        tickMarkFormatter: (time: Time, tickMarkType: number) => chartTickLabel(Number(time), tickMarkType),
-      },
-      localization: {
-        timeFormatter: (time: Time) => `${chartTimeLabel(Number(time), dailyRef.current)} WIB`,
-        // Exchange style on the price axis too: 67,420.50 / 2.3457 / 0.00001234.
-        priceFormatter: axisPrice,
-      },
+    const chart = createChart(el, {
+      ...baseChartOptions(colors, { daily: () => dailyRef.current, labelLen: () => labelLenRef.current }),
+      timeScale: timeScaleOptions(colors, true),
       handleScroll: true,
       handleScale: true,
     })
@@ -198,33 +236,32 @@ export function TradingChart({
       wickUpColor:      colors.up,
       wickDownColor:    colors.down,
     })
+    const boxesPrim = new BoxesPrimitive({ bull: colors.up, bear: colors.down, zone: '#38bdf8', text: colors.text })
+    series.attachPrimitive(boxesPrim)
+    const drawPrim = new DrawingsPrimitive(isDark ? '#18181b' : '#ffffff')
+    series.attachPrimitive(drawPrim)
 
     chartRef.current  = chart
     seriesRef.current = series
-
-    // Responsive resize
-    const ro = new ResizeObserver(() => {
-      if (containerRef.current) {
-        chart.applyOptions({
-          width:  containerRef.current.clientWidth,
-          height: containerRef.current.clientHeight,
-        })
-      }
-    })
-    ro.observe(containerRef.current)
+    boxesRef.current = boxesPrim
+    drawPrimRef.current = drawPrim
+    const detach = attach(chart, drawPrim, el)
 
     return () => {
-      ro.disconnect()
+      detach()
       chart.remove()
       chartRef.current  = null
       seriesRef.current = null
+      boxesRef.current = null
+      drawPrimRef.current = null
+      indicatorSeriesRef.current = []
       priceLineRefs.current = []
     }
-  }, [isDark])   // recreate chart when theme changes
+  }, [isDark, attach])   // recreate chart when theme changes
 
   // ── Load historical data ──
   // (isDark in deps: the chart is recreated on theme change, so data and
-  // overlays must be re-applied to the new series; effects run in order.)────────────────────────────────────────────────
+  // overlays must be re-applied to the new series; effects run in order.)
   useEffect(() => {
     if (!seriesRef.current || klines.length === 0) return
     const data: CandlestickData<Time>[] = klines.map((k) => ({
@@ -235,8 +272,52 @@ export function TradingChart({
       close: k.close,
     }))
     seriesRef.current.setData(data)
-    chartRef.current?.timeScale().fitContent()
+    timesRef.current = klines.map((k) => k.time)
+    drawPrimRef.current?.setTimes(timesRef.current)
+    // Like a trading chart: the last ~150 candles, the rest a scroll away.
+    const n = klines.length
+    chartRef.current?.timeScale().setVisibleLogicalRange({ from: Math.max(0, n - 150), to: n + 4 })
   }, [klines, isDark])
+
+  // ── Indicator overlays on the price pane: lines, boxes, structure levels ──
+  useEffect(() => {
+    const chart = chartRef.current
+    if (!chart) return
+    const colors = getChartTheme(isDark)
+    for (const s of indicatorSeriesRef.current) chart.removeSeries(s)
+    indicatorSeriesRef.current = indLines.flatMap((l, i) => addLineRuns(chart, l, lineColor(l, i, colors.up, colors.down), false))
+    boxesRef.current?.setData(boxes, segments, timesRef.current)
+  }, [indLines, boxes, segments, klines, isDark])
+
+  // ── Lower panes (RSI, MACD, ADX…): one chart per group, synced on the logical range ──
+  useEffect(() => {
+    const main = chartRef.current
+    if (!main) return
+    const colors = getChartTheme(isDark)
+    const els = lowerGroups.map((_, i) => lowerRefs.current[i]).filter((el): el is HTMLDivElement => Boolean(el))
+    // Same label width on every price axis so the panes line up bar for bar.
+    labelLenRef.current = axisLabelLength(
+      klines.flatMap((k) => [k.high, k.low]),
+      lowerGroups.flatMap((g) => g.lines.flatMap((l) => l.points.slice(-300).map((p) => p.v))),
+    )
+    const base = baseChartOptions(colors, { daily: () => dailyRef.current, labelLen: () => labelLenRef.current })
+    main.applyOptions({ localization: base.localization, timeScale: { visible: els.length === 0 } })
+    const lowers = els.map((el, g) => {
+      const lc = createChart(el, { ...base, timeScale: timeScaleOptions(colors, g === els.length - 1) })
+      const ws = fillLowerPane(lc, lowerGroups[g], timesRef.current, colors, (l, i) => lineColor(l, i + g + 1, colors.up, colors.down))
+      return { lc, ws }
+    })
+    lowerWsRef.current = lowers.map((x) => x.ws)
+    const unsync = syncLogicalRanges([main, ...lowers.map((x) => x.lc)])
+    const r = main.timeScale().getVisibleLogicalRange()
+    if (r) for (const { lc } of lowers) lc.timeScale().setVisibleLogicalRange(r)
+    return () => {
+      unsync()
+      lowerWsRef.current = []
+      lowers.forEach(({ lc }) => lc.remove())
+      if (chartRef.current === main) main.applyOptions({ timeScale: { visible: true } })
+    }
+  }, [lowerGroups, klines, isDark])
 
   // ── Strategy overlay: markers ─────────────────────────────────────────────
   useEffect(() => {
@@ -309,6 +390,14 @@ export function TradingChart({
           low:   candle.low,
           close: candle.close,
         })
+        // A new candle: drawings, boxes and lower panes get the new bar too.
+        const ts = timesRef.current
+        if (ts.length > 0 && candle.time > ts[ts.length - 1]) {
+          timesRef.current = [...ts, candle.time]
+          drawPrimRef.current?.setTimes(timesRef.current)
+          boxesRef.current?.setTimes(timesRef.current)
+          for (const w of lowerWsRef.current) w.update({ time: toChartTime(candle.time) as Time })
+        }
         onTick?.(candle)
       } catch {
         // ignore malformed frames
@@ -338,12 +427,73 @@ export function TradingChart({
     }
   }, [connectWs])
 
+  const legend = [
+    ...legendEntries(indLines, (i) => lineColor(indLines[i], i, theme.up, theme.down)),
+    ...Array.from(new Map(segments.map((sg) => [sg.label, { label: sg.label, color: sg.color }])).values()),
+  ]
+  const { status, tool } = tools
+
   return (
     <div
-      ref={containerRef}
-      className="w-full h-full"
-      aria-label={`${symbol} ${interval} candlestick chart`}
-      role="img"
-    />
+      ref={wrapRef}
+      role="group"
+      tabIndex={0}
+      onKeyDown={tools.onKeyDown}
+      onPointerDown={() => wrapRef.current?.focus({ preventScroll: true })}
+      aria-label={`Chart ${symbol} ${interval}. Alat gambar di kiri; Esc batal, Delete hapus, Ctrl atau Cmd+Z urungkan.`}
+      className={cn('flex w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring', className)}
+    >
+      <DrawingToolbar {...tools.toolbar} />
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div
+          ref={containerRef}
+          className="min-h-[200px] w-full flex-1"
+          aria-label={`${symbol} ${interval} candlestick chart`}
+          role="img"
+          style={{ cursor: tool === 'cursor' ? undefined : 'crosshair' }}
+        />
+        {lowerGroups.map((g, gi) => (
+          <div key={g.key} className="relative shrink-0 border-t border-border/60">
+            <div
+              ref={(el) => {
+                lowerRefs.current[gi] = el
+              }}
+              role="img"
+              aria-label={`Panel bawah: ${g.lines.map((l) => l.label).join(', ')}`}
+              className="h-[110px] w-full sm:h-[130px]"
+            />
+            <div className="pointer-events-none absolute left-2 top-1.5 flex flex-wrap gap-x-3 text-2xs" aria-hidden="true">
+              {legendEntries(g.lines, (i) => lineColor(g.lines[i], i + gi + 1, theme.up, theme.down)).map((e) => (
+                <span key={e.label} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
+                  <span className="h-0.5 w-3 rounded" style={{ backgroundColor: e.color }} />
+                  {e.label}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+        {(legend.length > 0 || indicatorNote) && (
+          <div className="pointer-events-none absolute left-2 top-2 flex max-w-[80%] flex-wrap gap-x-3 gap-y-1 text-2xs">
+            {legend.map((e) => (
+              <span key={e.label} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
+                <span className="h-0.5 w-3 rounded" style={{ backgroundColor: e.color }} aria-hidden="true" />
+                {e.label}
+              </span>
+            ))}
+            {indicatorNote && (
+              <span className="inline-flex items-center rounded-md bg-background/80 px-1.5 py-0.5 text-muted-foreground">{indicatorNote}</span>
+            )}
+          </div>
+        )}
+        <p aria-live="polite" className="sr-only">
+          {status ?? ''}
+        </p>
+        {status && (
+          <div className="pointer-events-none absolute bottom-10 left-1/2 max-w-[90%] -translate-x-1/2 rounded-full border border-border bg-popover/95 px-3 py-1.5 text-center text-2xs text-foreground shadow">
+            {status}
+          </div>
+        )}
+      </div>
+    </div>
   )
 }

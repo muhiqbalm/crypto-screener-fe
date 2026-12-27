@@ -176,6 +176,32 @@ export interface StudioSignalNow {
   reasons: string[]
 }
 
+/** One indicator for POST /studio/overlays: a catalog block with a drawing (`overlay` price / pane). */
+export interface StudioOverlayBlock {
+  block: string
+  params?: Record<string, StudioParamValue>
+}
+
+/** POST /api/v1/studio/overlays: the Pasar chart's indicators (max 8 blocks, bars 200..3000). */
+export interface StudioOverlaysRequest {
+  symbol: string
+  timeframe: string
+  bars?: number
+  blocks: StudioOverlayBlock[]
+}
+
+/** Candles + indicator drawings, no strategy (`markers` is always empty). */
+export interface StudioOverlaysResponse {
+  symbol: string
+  timeframe: string
+  candles: StudioCandle[]
+  overlays: {
+    lines: StudioLine[]
+    boxes: StudioBox[]
+    markers: StudioMarker[]
+  }
+}
+
 export interface StudioRunResponse {
   symbol: string
   timeframe: string

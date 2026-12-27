@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { CandlestickChart, Grid3x3, Loader2, Play, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -19,7 +21,8 @@ import {
   specToBuilder,
   type BuilderState,
 } from '@/lib/studio/builder'
-import { drawingsStorageKey } from '@/lib/studio/drawings/model'
+import { drawingsStorageKey } from '@/lib/chart/drawings/model'
+import { parseSymbol } from '@/lib/chart/params'
 import { studioErrorMessage } from '@/lib/studio/errors'
 import { useCreateStudioScan, useStudioCatalog, useStudioRun, useStudioUniverse } from '@/lib/queries/studio'
 import { CoinPicker } from './CoinPicker'
@@ -37,7 +40,9 @@ const CUSTOM = '__custom'
 /** Scans accept 300..1500 bars (KONTRAK-STUDIO.md). */
 const SCAN_MAX_BARS = 1500
 
-function defaultTimeframe(catalog: StudioCatalog): string {
+function defaultTimeframe(catalog: StudioCatalog, fromUrl?: string | null): string {
+  const tf = fromUrl?.trim().toLowerCase()
+  if (tf && catalog.timeframes.includes(tf)) return tf
   return catalog.timeframes.includes('4h') ? '4h' : (catalog.timeframes[0] ?? '4h')
 }
 
@@ -54,8 +59,10 @@ function StudioWorkspace({ catalog }: { catalog: StudioCatalog }) {
   const createScan = useCreateStudioScan()
 
   const [tab, setTab] = useState<'chart' | 'scan'>('chart')
-  const [symbol, setSymbol] = useState(DEFAULT_SYMBOL)
-  const [timeframe, setTimeframe] = useState(() => defaultTimeframe(catalog))
+  // Opened from Pasar → Chart ("Uji strategi di Studio"): start on that coin and timeframe.
+  const search = useSearchParams()
+  const [symbol, setSymbol] = useState(() => parseSymbol(search.get('symbol')) ?? DEFAULT_SYMBOL)
+  const [timeframe, setTimeframe] = useState(() => defaultTimeframe(catalog, search.get('tf')))
   const [bars, setBars] = useState(1000)
   const [init] = useState(() => initialBuilder(catalog))
   const [builder, setBuilder] = useState<BuilderState>(init.builder)
@@ -248,9 +255,17 @@ function StudioWorkspace({ catalog }: { catalog: StudioCatalog }) {
             {result ? (
               <div className="space-y-5" aria-busy={run.isPending}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="display text-xl font-bold">
-                    {result.symbol} · {result.timeframe}
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <h2 className="display text-xl font-bold">
+                      {result.symbol} · {result.timeframe}
+                    </h2>
+                    <Button asChild variant="outline" size="sm" className="gap-1.5">
+                      <Link href={`/chart?symbol=${result.symbol}&tf=${result.timeframe}`}>
+                        <CandlestickChart className="h-4 w-4" aria-hidden="true" />
+                        Buka di Chart
+                      </Link>
+                    </Button>
+                  </div>
                   {run.isPending ? (
                     <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                       <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

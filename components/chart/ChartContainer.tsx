@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { TrendingUp, TrendingDown, RefreshCw, WifiOff, X, FlaskConical } from 'lucide-react'
+import { TrendingUp, TrendingDown, RefreshCw, WifiOff, X, FlaskConical, Star, Shapes } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,10 @@ import {
   type KlineSource,
 } from './TradingChart'
 import { StrategyOverlayPanel } from './StrategyOverlayPanel'
+import { IndicatorMenu } from './IndicatorMenu'
+import { useStoredState } from './useStoredState'
+import { CoinPicker } from '@/components/studio/CoinPicker'
+import { useDebounced } from '@/components/lab/builder/useDebounced'
 import { PaperTradePanel, EMPTY_DRAFT, type PaperDraft } from './PaperTradePanel'
 import { formatPct, formatPrice } from '@/lib/utils/format'
 import { CoinAvatar } from '@/components/ui/coin-avatar'
@@ -28,6 +32,21 @@ import { OVERLAY_COLORS, positionLines, tradesToMarkers, type OverlayPriceLine }
 import { openPaperPositions } from '@/lib/lab/paper'
 import { useJournal, usePaperAccounts } from '@/lib/queries/paper'
 import { useSession } from '@/lib/utils/use-session'
+import { useStudioCatalog, useStudioOverlays, useStudioUniverse } from '@/lib/queries/studio'
+import { studioErrorMessage } from '@/lib/studio/errors'
+import { drawingsStorageKey } from '@/lib/chart/drawings/model'
+import { favoritesStorageKey, loadFavorites, saveFavorites, toggleFavorite } from '@/lib/chart/favorites'
+import {
+  indicatorBlocks,
+  indicatorRequestBlocks,
+  indicatorsStorageKey,
+  loadIndicators,
+  newIndicator,
+  overlaysRequest,
+  reconcileIndicators,
+  saveIndicators,
+  supportsIndicators,
+} from '@/lib/chart/indicators'
 import { change24h, pctChange, previousClose } from '@/lib/chart/candles'
 import {
   CHART_TFS,
@@ -45,17 +64,9 @@ import {
 // Config
 // ---------------------------------------------------------------------------
 
-const SYMBOLS = [
-  { value: 'BTCUSDT',  label: 'BTC' },
-  { value: 'ETHUSDT',  label: 'ETH' },
-  { value: 'SOLUSDT',  label: 'SOL' },
-  { value: 'ZECUSDT',  label: 'ZEC' },
-  { value: 'LINKUSDT', label: 'LINK' },
-  { value: 'AAVEUSDT', label: 'AAVE' },
-  { value: 'AVAXUSDT', label: 'AVAX' },
-  { value: 'DOGEUSDT', label: 'DOGE' },
-  { value: 'HYPEUSDT', label: 'HYPE' },
-]
+
+/** Candles loaded per chart (Binance allows up to 1500 per request). */
+const CHART_BARS = 1000
 
 const INTERVALS: { value: string; label: string; long: string }[] = CHART_TFS.map((tf) => ({
   value: tf,
@@ -257,7 +268,7 @@ export function ChartContainer() {
           )
       : undefined
 
-    fetchChartKlines(sym, tf, 500, labFallback)
+    fetchChartKlines(sym, tf, CHART_BARS, labFallback)
       .then(({ klines, source }) => {
         if (!cancelled) setResult({ key: loadKey, klines, source, error: null })
       })
@@ -334,13 +345,50 @@ export function ChartContainer() {
     return lines
   }, [watchId, watchStateQ.data?.position, paperPositions, draft.sl, draft.tp])
 
-  const symbolOptions = SYMBOLS.some((s) => s.value === symbol)
-    ? SYMBOLS
-    : [...SYMBOLS, { value: symbol, label: symbol.replace(/USDT$/, '') }]
+  // ── Symbol search + favourites (per user, localStorage) ──────────────────
+  const userId = session?.user?.id
+  const universeQ = useStudioUniverse(200)
+  const [favorites, setFavorites] = useStoredState(favoritesStorageKey(userId), loadFavorites, saveFavorites)
+  const isFavorite = favorites.includes(symbol)
+  const pillSymbols = isFavorite ? favorites : [...favorites, symbol]
+
+  // ── Indicators (Studio blocks, per user, localStorage) ──────────────────
+  const catalogQ = useStudioCatalog()
+  const [storedIndicators, setIndicators] = useStoredState(indicatorsStorageKey(userId), loadIndicators, saveIndicators)
+  const indicatorList = useMemo(
+    () => (catalogQ.data ? reconcileIndicators(storedIndicators, catalogQ.data) : storedIndicators),
+    [storedIndicators, catalogQ.data],
+  )
+  const tfSupported = supportsIndicators(interval)
+  const { errors: indicatorErrors } = useMemo(
+    () => (catalogQ.data ? indicatorRequestBlocks(indicatorList, catalogQ.data, interval) : { errors: {} }),
+    [indicatorList, catalogQ.data, interval],
+  )
+  // Parameter typing is debounced: one request when the value settles, not one per key.
+  const settledIndicators = useDebounced(indicatorList, 500)
+  const overlaysReq = useMemo(() => {
+    if (!catalogQ.data || !tfSupported || isLoading || error || klines.length === 0) return null
+    const { blocks } = indicatorRequestBlocks(settledIndicators, catalogQ.data, interval)
+    return blocks.length > 0 ? overlaysRequest(symbol, interval, klines.length, blocks) : null
+  }, [catalogQ.data, tfSupported, isLoading, error, klines.length, settledIndicators, symbol, interval])
+  const overlaysQ = useStudioOverlays(overlaysReq)
+  const overlayData =
+    overlaysReq && overlaysQ.data && overlaysQ.data.symbol === symbol && overlaysQ.data.timeframe === interval ? overlaysQ.data : null
+  const indicatorOverlays = useMemo(
+    () => (overlayData ? { lines: overlayData.overlays.lines, boxes: overlayData.overlays.boxes } : null),
+    [overlayData],
+  )
+  const indicatorNote = !overlaysReq
+    ? null
+    : overlaysQ.isError
+      ? `Indikator: ${studioErrorMessage(overlaysQ.error).message}`
+      : overlaysQ.isFetching && !overlayData
+        ? 'Memuat indikator…'
+        : null
+
   const intervalOptions = INTERVALS.some((i) => i.value === interval)
     ? INTERVALS
     : [...INTERVALS, { value: interval, label: interval, long: tfLong(interval) }]
-  const symbolMeta = symbolOptions.find(s => s.value === symbol)
   const overlayLocked = Boolean(overlay)
   const showSidePanel = isAdmin
 
@@ -372,33 +420,82 @@ export function ChartContainer() {
         </div>
       )}
 
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Symbol selector */}
-        <ChipRow label="Pilih koin">
-          {symbolOptions.map(s => (
-            <SegBtn
-              key={s.value}
-              active={symbol === s.value}
-              disabled={overlayLocked}
-              onClick={() => pickSymbol(s.value)}
-            >
-              {s.label}
-            </SegBtn>
-          ))}
-        </ChipRow>
+      {/* Toolbar (TradingView-style): symbol search, favourite star, timeframe, indicators, Studio */}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1 sm:w-64 sm:flex-none">
+            {overlayLocked ? (
+              <p className="flex h-10 items-center gap-2 rounded-full border bg-muted/40 px-4 text-[15px] font-semibold">
+                <CoinAvatar symbol={symbol} size="sm" />
+                {symbol}
+              </p>
+            ) : (
+              <CoinPicker
+                compact
+                value={symbol}
+                onChange={(v) => pickSymbol(v)}
+                universe={universeQ.data?.symbols ?? []}
+                loading={universeQ.isPending}
+                failed={universeQ.isError}
+              />
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setFavorites((list) => toggleFavorite(list, symbol))}
+            aria-pressed={isFavorite}
+            aria-label={isFavorite ? `Hapus ${symbol} dari favorit` : `Tambah ${symbol} ke favorit`}
+            title={isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
+            className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border bg-muted/40 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Star className={cn('h-4 w-4', isFavorite && 'fill-warn text-warn')} aria-hidden="true" />
+          </button>
 
-        {/* Interval selector */}
-        <ChipRow label="Pilih timeframe">
-          {intervalOptions.map(i => (
+          <ChipRow label="Pilih timeframe">
+            {intervalOptions.map(i => (
+              <SegBtn
+                key={i.value}
+                active={interval === i.value}
+                disabled={overlayLocked}
+                label={i.long}
+                onClick={() => pickInterval(i.value)}
+              >
+                {i.label}
+              </SegBtn>
+            ))}
+          </ChipRow>
+
+          <IndicatorMenu
+            blocks={indicatorBlocks(catalogQ.data)}
+            indicators={indicatorList}
+            errors={indicatorErrors}
+            onAdd={(b) => setIndicators((list) => [...list, newIndicator(b)])}
+            onChange={(next) => setIndicators((list) => list.map((x) => (x.key === next.key ? next : x)))}
+            onRemove={(key) => setIndicators((list) => list.filter((x) => x.key !== key))}
+            supported={tfSupported}
+            loading={overlaysQ.isFetching}
+            catalogFailed={catalogQ.isError}
+          />
+
+          <Link
+            href={`/studio?symbol=${symbol}${tfSupported ? `&tf=${interval}` : ''}`}
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border bg-muted/40 px-4 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Shapes className="h-4 w-4" aria-hidden="true" />
+            Uji strategi di Studio
+          </Link>
+        </div>
+
+        {/* Favourites: the short coin row (star a coin to add it) */}
+        <ChipRow label="Koin favorit">
+          {pillSymbols.map(sym => (
             <SegBtn
-              key={i.value}
-              active={interval === i.value}
+              key={sym}
+              active={symbol === sym}
               disabled={overlayLocked}
-              label={i.long}
-              onClick={() => pickInterval(i.value)}
+              onClick={() => pickSymbol(sym)}
             >
-              {i.label}
+              {sym.replace(/USDT$/, '')}
             </SegBtn>
           ))}
         </ChipRow>
@@ -408,12 +505,12 @@ export function ChartContainer() {
         {/* Chart card */}
         <Card className="overflow-hidden rounded-3xl">
           {/* Card header — price + status */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-6 py-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
               <div>
                 <p className="flex items-center gap-2 text-[17px] font-bold">
                   <CoinAvatar symbol={symbol} size="sm" />
-                  {symbolMeta?.label ?? symbol}
+                  {symbol.replace(/USDT$/, '')}
                   {source && (
                     <span
                       className={cn(
@@ -475,7 +572,8 @@ export function ChartContainer() {
 
           {/* Chart area */}
           <CardContent className="p-0">
-            <div className="relative h-[400px] w-full sm:h-[560px]">
+            {/* The chart dominates: most of the screen height on desktop, still roomy on phones. */}
+            <div className="relative h-[560px] w-full sm:h-[640px] lg:h-[calc(100dvh-15rem)] lg:min-h-[640px]">
               {isLoading && (
                 <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
                   <div className="flex flex-col items-center gap-3">
@@ -506,11 +604,15 @@ export function ChartContainer() {
                   source={source}
                   markers={markers}
                   priceLines={priceLines}
+                  indicators={tfSupported ? indicatorOverlays : null}
+                  indicatorNote={indicatorNote}
+                  drawingsKey={drawingsStorageKey(userId, symbol, interval)}
+                  className="h-full"
                 />
               )}
             </div>
             <p className="border-t border-border px-4 py-1.5 text-[13px] text-muted-foreground">
-              Waktu di chart: WIB (UTC+7). Persen dibanding harga tutup candle sebelumnya; &quot;24 jam&quot; dibanding sekitar 24 jam lalu.
+              Waktu di chart: WIB (UTC+7). Gambar garis dan indikator tersimpan di browser ini per akun; gambar di koin dan timeframe yang sama juga muncul di Studio.
             </p>
           </CardContent>
         </Card>

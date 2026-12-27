@@ -7,6 +7,9 @@ import type { StudioScan } from '@/lib/api/types/studio'
 import { CATALOG, runResponse } from '@/lib/studio/__fixtures__/catalog'
 import { StudioView } from './StudioView'
 
+const nav = vi.hoisted(() => ({ search: '' }))
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(nav.search) }))
+
 // Canvas charts do not run in jsdom; the chart itself is covered by the pure helpers' tests.
 vi.mock('./chart/StudioChart', () => ({
   StudioChart: ({ result }: { result: { symbol: string } }) => <div data-testid="studio-chart">{result.symbol}</div>,
@@ -54,6 +57,7 @@ describe('StudioView · Chart', () => {
     expect(body).toMatchObject({ symbol: 'ETHUSDT', timeframe: '4h', bars: 1000 })
     expect(body.strategy.entry_long).toEqual([{ block: 'order_block', signal: 'bull_retest', params: { swing_len: 7, mitigation: 'close' } }])
     expect(await screen.findByTestId('studio-chart')).toHaveTextContent('ETHUSDT')
+    expect(screen.getByRole('link', { name: /Buka di Chart/ })).toHaveAttribute('href', '/chart?symbol=ETHUSDT&tf=4h')
     expect(screen.getByText(/Baru 2 trade/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Sinyal sekarang' })).toHaveTextContent('Di atas EMA 200')
     expect(screen.getByText('Profit factor')).toBeInTheDocument()
@@ -63,6 +67,20 @@ describe('StudioView · Chart', () => {
     expect(pick).toHaveLength(2)
     fireEvent.click(pick[1])
     expect(pick[1].closest('tr')).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('starts on the coin and timeframe from the URL (opened from Pasar → Chart)', async () => {
+    nav.search = 'symbol=sol&tf=1h'
+    const run = vi.spyOn(studioApi, 'run').mockResolvedValue(runResponse())
+    try {
+      renderView()
+      await screen.findByLabelText('Preset strategi')
+      fireEvent.click(screen.getAllByRole('button', { name: 'Jalankan' })[0])
+      await waitFor(() => expect(run).toHaveBeenCalledTimes(1))
+      expect(run.mock.calls[0][0]).toMatchObject({ symbol: 'SOLUSDT', timeframe: '1h' })
+    } finally {
+      nav.search = ''
+    }
   })
 
   it('picking another preset refills the builder', async () => {
