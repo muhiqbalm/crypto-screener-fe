@@ -68,7 +68,7 @@ export function SignalNowCard({ signal, timeframe }: { signal: StudioSignalNow |
 export function StatsGrid({ result }: { result: StudioRunResponse }) {
   const s = result.stats
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       <StatTile size="sm" label="Trade" value={formatCount(s.trades)} hint={`${formatCount(s.bars)} candle`} />
       <StatTile size="sm" label="Win rate" value={formatPct(s.win_rate)} />
       <StatTile size="sm" label="Profit factor" value={formatNumber(s.profit_factor)} valueClassName={s.profit_factor !== null && s.profit_factor < 1 ? 'text-bearish' : undefined} />
@@ -109,14 +109,16 @@ export function TradeTable({
 
   return (
     <div className="overflow-x-auto rounded-2xl border border-border">
-      <table className="w-full min-w-[720px] text-sm">
-        <caption className="sr-only">Daftar trade uji cepat. Klik baris untuk melihatnya di chart.</caption>
+      <table className="w-full min-w-[920px] whitespace-nowrap text-sm">
+        <caption className="sr-only">Daftar trade uji cepat. Klik baris untuk melihatnya di chart beserta garis entry, SL dan TP.</caption>
         <thead className="border-b border-border bg-muted/30 text-2xs">
           <tr>
             <SortHeader label="Masuk" sortKey="entry_t" current={key} dir={dir} onSort={onSort} />
             <SortHeader label="Arah" sortKey="side" current={key} dir={dir} onSort={onSort} />
             <th scope="col" className="px-3 py-2.5 text-right font-semibold text-muted-foreground">Harga masuk</th>
             <th scope="col" className="px-3 py-2.5 text-right font-semibold text-muted-foreground">Harga keluar</th>
+            <th scope="col" className="px-3 py-2.5 text-right font-semibold text-muted-foreground">SL</th>
+            <th scope="col" className="px-3 py-2.5 text-right font-semibold text-muted-foreground">TP</th>
             <SortHeader label="Hasil" sortKey="pnl_pct" current={key} dir={dir} onSort={onSort} align="right" />
             <SortHeader label="R" sortKey="r_multiple" current={key} dir={dir} onSort={onSort} align="right" />
             <SortHeader label="Lama" sortKey="bars" current={key} dir={dir} onSort={onSort} align="right" />
@@ -151,6 +153,8 @@ export function TradeTable({
                 </td>
                 <td className="num px-3 py-2.5 text-right">{formatPrice(t.entry_price)}</td>
                 <td className="num px-3 py-2.5 text-right">{formatPrice(t.exit_price)}</td>
+                <td className="num px-3 py-2.5 text-right text-bearish">{formatPrice(t.sl)}</td>
+                <td className="num px-3 py-2.5 text-right text-bullish">{formatPrice(t.tp)}</td>
                 <td className={cn('num px-3 py-2.5 text-right font-semibold', signClass(t.pnl_pct))}>{formatPct(t.pnl_pct, { signed: true, digits: 2 })}</td>
                 <td className={cn('num px-3 py-2.5 text-right', signClass(t.r_multiple))}>{formatR(t.r_multiple)}</td>
                 <td className="num px-3 py-2.5 text-right text-muted-foreground">{bars === null ? '—' : `${formatCount(bars)} candle`}</td>

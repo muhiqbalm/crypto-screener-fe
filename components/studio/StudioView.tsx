@@ -140,8 +140,8 @@ function StudioWorkspace({ catalog }: { catalog: StudioCatalog }) {
   }
 
   const openFromScan = (row: StudioScanRow, scan: StudioScan) => {
-    // The scan detail does not echo its strategy; use the one we sent if this session started it.
-    const known = scanSpecs[scan.scan_id]
+    // The scan detail echoes its (normalised) strategy; older payloads fall back to what we sent.
+    const known = scan.strategy ?? scanSpecs[scan.scan_id]
     const spec = known ?? (hasErrors ? null : converted.spec)
     if (known && specFingerprint(known) !== fp) {
       setBuilder(specToBuilder(known, catalog))
@@ -160,7 +160,7 @@ function StudioWorkspace({ catalog }: { catalog: StudioCatalog }) {
 
   const onSelectTrade = (t: StudioTrade) => {
     setSelectedTrade(t.entry_t)
-    setFocus({ t: t.entry_t, nonce: Date.now() })
+    setFocus({ t: t.entry_t, nonce: Date.now(), trade: t })
     chartBoxRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
   }
 
@@ -279,7 +279,7 @@ function StudioWorkspace({ catalog }: { catalog: StudioCatalog }) {
               <EmptyState
                 icon={<CandlestickChart aria-hidden="true" />}
                 title="Belum ada hasil"
-                description="Pilih koin, timeframe dan preset (atau racik sendiri di kanan), lalu klik Jalankan. Hasil muncul dalam beberapa detik."
+                description="Pilih koin, timeframe dan preset (atau racik sendiri di panel Racik strategi), lalu klik Jalankan. Hasil muncul dalam beberapa detik."
               />
             )}
           </div>

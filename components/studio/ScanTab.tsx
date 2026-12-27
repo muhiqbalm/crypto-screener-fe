@@ -63,7 +63,7 @@ export function ScanResultsTable({ rows, onOpen }: { rows: StudioScanRow[]; onOp
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full min-w-[860px] text-sm">
+          <table className="w-full min-w-[860px] whitespace-nowrap text-sm">
             <caption className="sr-only">Hasil scan per koin. Klik baris untuk membuka di chart.</caption>
             <thead className="border-b border-border bg-muted/30 text-2xs">
               <tr>
@@ -150,7 +150,7 @@ function ActiveScan({
       title={`Scan #${scan.scan_id}`}
       icon={Grid3x3}
       tone="lab"
-      description={`${UNIVERSE_LABEL[scan.universe] ?? scan.universe} · ${scan.timeframe} · dibuat ${formatTime(scan.created_at)}`}
+      description={`${UNIVERSE_LABEL[scan.universe] ?? scan.universe} · ${scan.timeframe}${scan.bars ? ` · ${formatCount(scan.bars)} candle` : ''} · dibuat ${formatTime(scan.created_at)}`}
       aside={
         active ? (
           <Button
@@ -171,6 +171,12 @@ function ActiveScan({
       }
     >
       <div className="space-y-5">
+        {scan.status === 'error' && (
+          <div role="alert" className="rounded-2xl border border-bearish/40 bg-bearish/10 px-4 py-3 text-sm">
+            <p className="font-semibold text-bearish">Scan gagal</p>
+            <p>{scan.error || 'Scan berhenti karena ada masalah di server. Coba mulai lagi sebentar lagi.'}</p>
+          </div>
+        )}
         <div aria-live="polite">
           <ProgressBar
             value={done}

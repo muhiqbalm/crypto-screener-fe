@@ -1,6 +1,8 @@
 /**
  * lightweight-charts 4.2 series primitives for the Studio chart:
- *   - BoxesPrimitive: OB / FVG / zone rectangles from the run overlays;
+ *   - BoxesPrimitive: OB / FVG / zone rectangles from the run overlays, the
+ *     structure levels (BOS / CHoCH / sweeps) and the picked trade's
+ *     entry / SL / TP levels;
  *   - DrawingsPrimitive: the user's drawings (trend line, ray, horizontal
  *     line/ray, rectangle, Fibonacci), the drawing being placed, selection
  *     handles, and price labels on the right axis for horizontal lines.
@@ -16,6 +18,7 @@ import type {
   Time,
 } from 'lightweight-charts'
 import type { StudioBox, StudioBoxKind } from '@/lib/api/types/studio'
+import type { Segment } from '@/lib/studio/overlays'
 import { anchorToPixel, extendRay, fibPrice, HANDLE_RADIUS, timeToLogical, type ChartCoords, type Pt } from '@/lib/studio/drawings/anchor'
 import { FIB_LEVELS, type Anchor, type Drawing, type DrawingType } from '@/lib/studio/drawings/model'
 import { axisPrice } from '@/lib/chart/candles'
@@ -67,11 +70,24 @@ interface BoxRect {
   label: string
 }
 
+interface SegLine {
+  x1: number
+  x2: number
+  y: number
+  color: string
+  dashed: boolean
+  label: string
+  bold: boolean
+}
+
 export class BoxesPrimitive implements ISeriesPrimitive<Time> {
   private _p: Attached | null = null
   private _boxes: StudioBox[] = []
+  private _segments: Segment[] = []
+  private _highlight: Segment[] = []
   private _times: number[] = []
   private _rects: BoxRect[] = []
+  private _segLines: SegLine[] = []
   private readonly _views: ISeriesPrimitivePaneView[]
 
   constructor(private readonly _pal: BoxPalette) {
@@ -90,9 +106,17 @@ export class BoxesPrimitive implements ISeriesPrimitive<Time> {
     this._p = null
   }
 
-  setData(boxes: StudioBox[], times: number[]) {
+  setData(boxes: StudioBox[], segments: Segment[], times: number[]) {
     this._boxes = boxes
+    this._segments = segments
     this._times = times
+    this.updateAllViews()
+    this._p?.requestUpdate()
+  }
+
+  /** Levels of the trade picked in the trade list (drawn bold, on top of the rest). */
+  setHighlight(segments: Segment[]) {
+    this._highlight = segments
     this.updateAllViews()
     this._p?.requestUpdate()
   }
@@ -105,11 +129,26 @@ export class BoxesPrimitive implements ISeriesPrimitive<Time> {
     const p = this._p
     if (!p || this._times.length === 0) {
       this._rects = []
+      this._segLines = []
       return
     }
     const c = coordsOf(p)
     const half = (p.chart.timeScale().options().barSpacing ?? 6) / 2
     const last = this._times.length - 1
+    const segs: SegLine[] = []
+    const addSeg = (sg: Segment, bold: boolean) => {
+      const l1 = timeToLogical(this._times, sg.t1)
+      const l2 = timeToLogical(this._times, sg.t2)
+      if (l1 === null || l2 === null) return
+      const x1 = c.logicalToCoordinate(l1)
+      const x2 = c.logicalToCoordinate(l2)
+      const y = c.priceToCoordinate(sg.price)
+      if (x1 === null || x2 === null || y === null) return
+      segs.push({ x1: Math.min(x1, x2), x2: Math.max(x1, x2), y, color: sg.color, dashed: Boolean(sg.dashed), label: sg.label, bold })
+    }
+    for (const sg of this._segments) addSeg(sg, false)
+    for (const sg of this._highlight) addSeg(sg, true)
+    this._segLines = segs
     const out: BoxRect[] = []
     for (const b of this._boxes) {
       const l1 = timeToLogical(this._times, b.t1)
@@ -149,6 +188,20 @@ export class BoxesPrimitive implements ISeriesPrimitive<Time> {
         if (w > 60 && h > 12) {
           ctx.fillStyle = withAlpha(r.color, 0.9)
           ctx.fillText(r.label, r.x1 + 4, r.y1 + 11)
+        }
+      }
+      for (const sg of this._segLines) {
+        ctx.strokeStyle = sg.color
+        ctx.lineWidth = sg.bold ? 2 : 1
+        ctx.setLineDash(sg.dashed ? [4, 3] : [])
+        ctx.beginPath()
+        ctx.moveTo(sg.x1, Math.round(sg.y) + 0.5)
+        ctx.lineTo(sg.x2, Math.round(sg.y) + 0.5)
+        ctx.stroke()
+        if (sg.x2 - sg.x1 > 24 || sg.bold) {
+          ctx.fillStyle = sg.color
+          ctx.font = sg.bold ? 'bold 11px ui-monospace, monospace' : '10px ui-monospace, monospace'
+          ctx.fillText(sg.label, sg.bold ? sg.x2 + 4 : sg.x1 + 2, sg.y - 3)
         }
       }
       ctx.restore()

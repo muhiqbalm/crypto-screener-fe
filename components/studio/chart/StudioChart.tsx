@@ -15,15 +15,19 @@ import {
 import { useTheme } from 'next-themes'
 import { getChartTheme } from '@/lib/chart-theme'
 import { axisPrice, chartTickLabel, chartTimeLabel, toChartTime } from '@/lib/chart/candles'
-import type { StudioLine, StudioMarker, StudioRunResponse } from '@/lib/api/types/studio'
+import type { StudioLine, StudioMarker, StudioRunResponse, StudioTrade } from '@/lib/api/types/studio'
+import { isHistogramLine, legendEntries, linePoints, lineRuns, splitOverlays, tradeLevels } from '@/lib/studio/overlays'
 import { anchorToPixel, hitTestDrawings, moveDrawing, pixelToAnchor, timeToLogical, type Pt } from '@/lib/studio/drawings/anchor'
 import { newDrawingId, POINTS_NEEDED, TOOL_LABEL, type Anchor, type Drawing, type DrawingTool } from '@/lib/studio/drawings/model'
-import { BoxesPrimitive, DrawingsPrimitive } from './primitives'
+import { BoxesPrimitive, DrawingsPrimitive, withAlpha } from './primitives'
 import { DrawingToolbar } from './DrawingToolbar'
 import { useDrawings } from './useDrawings'
 
-/** Overlay line colours (same family as the Lab equity palette, readable on both themes). */
-export const LINE_COLORS = ['#38bdf8', '#f59e0b', '#a78bfa', '#f472b6', '#2dd4bf', '#facc15']
+/**
+ * Overlay line colours (same family as the Lab equity palette, readable on both
+ * themes). Amber first: sky blue is the default drawing colour.
+ */
+export const LINE_COLORS = ['#f59e0b', '#a78bfa', '#2dd4bf', '#f472b6', '#facc15', '#38bdf8']
 
 /** Monospace on the canvas (CSS variables do not resolve there), so axis widths line up between panes. */
 const CHART_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
@@ -33,20 +37,15 @@ export interface ChartFocus {
   t: number
   /** Changes on every click so the same trade can be focused twice. */
   nonce: number
+  /** Picked trade: its entry / SL / TP levels are highlighted. */
+  trade?: StudioTrade
 }
 
-/** Sorted, de-duplicated, finite line points in chart time (WIB shift). */
-export function linePoints(line: StudioLine): { time: Time; value: number }[] {
-  const out: { time: Time; value: number }[] = []
-  let last = -Infinity
-  for (const p of [...line.points].sort((a, b) => a.t - b.t)) {
-    if (!Number.isFinite(p.v) || !Number.isFinite(p.t)) continue
-    const t = toChartTime(p.t)
-    if (t === last) out[out.length - 1] = { time: t as Time, value: p.v }
-    else out.push({ time: t as Time, value: p.v })
-    last = t
-  }
-  return out
+/** Supertrend "naik" / "turun" (and other up/down pairs) take the candle colours; the rest the palette. */
+export function lineColor(line: StudioLine, index: number, up: string, down: string): string {
+  if (/\b(naik|bullish|up)\b/i.test(line.label)) return up
+  if (/\b(turun|bearish|down)\b/i.test(line.label)) return down
+  return LINE_COLORS[index % LINE_COLORS.length]
 }
 
 /** Run markers → lightweight-charts markers, snapped to candle times and sorted (setMarkers needs order). */
@@ -83,8 +82,9 @@ type Drag = { id: string; start: Pt; original: Drawing; handle: number | null; p
 
 /**
  * Studio chart: candles + overlay lines (price pane) + OB/FVG boxes + entry /
- * exit markers, an optional lower pane (RSI, MACD…) as a second chart synced
- * on the logical range, and TradingView-style drawings (left toolbar).
+ * exit markers, structure levels, lower panes (one per indicator group: RSI,
+ * MACD…) as extra charts synced on the logical range, and TradingView-style
+ * drawings (left toolbar).
  */
 export function StudioChart({
   result,
@@ -100,19 +100,33 @@ export function StudioChart({
   const isDark = resolvedTheme !== 'light'
   const wrapRef = useRef<HTMLDivElement>(null)
   const mainRef = useRef<HTMLDivElement>(null)
-  const lowerRef = useRef<HTMLDivElement>(null)
+  const lowerRefs = useRef<(HTMLDivElement | null)[]>([])
+  const boxesRef = useRef<BoxesPrimitive | null>(null)
   const chartRef = useRef<IChartApi | null>(null)
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null)
   const drawPrimRef = useRef<DrawingsPrimitive | null>(null)
 
   const times = useMemo(() => result.candles.map((c) => c.t), [result])
-  const priceLines = useMemo(() => result.overlays.lines.filter((l) => l.pane !== 'lower'), [result])
-  const lowerLines = useMemo(() => result.overlays.lines.filter((l) => l.pane === 'lower'), [result])
-  const hasLower = lowerLines.length > 0
+  const { priceLines, segments, lowerGroups } = useMemo(() => splitOverlays(result.overlays.lines), [result])
+  const theme = getChartTheme(isDark)
+  const priceColor = (i: number) => lineColor(priceLines[i], i, theme.up, theme.down)
+  const lowerColor = (g: number, i: number) => lineColor(lowerGroups[g].lines[i], i + g + 1, theme.up, theme.down)
 
   const d = useDrawings(storageKey)
-  const [tool, setTool] = useState<DrawingTool>('cursor')
-  const [pending, setPending] = useState<Anchor[]>([])
+  // Tool and placed points are mirrored in refs: chart events come from outside
+  // React, so two quick clicks can arrive before the re-render with fresh state.
+  const [tool, setToolState] = useState<DrawingTool>('cursor')
+  const [pending, setPendingState] = useState<Anchor[]>([])
+  const toolRef = useRef<DrawingTool>('cursor')
+  const pendingRef = useRef<Anchor[]>([])
+  const setTool = (t: DrawingTool) => {
+    toolRef.current = t
+    setToolState(t)
+  }
+  const setPending = (p: Anchor[]) => {
+    pendingRef.current = p
+    setPendingState(p)
+  }
   const [hover, setHover] = useState<Anchor | null>(null)
   const [dragPreview, setDragPreviewState] = useState<Drawing | null>(null)
   const dragPreviewRef = useRef<Drawing | null>(null)
@@ -121,6 +135,7 @@ export function StudioChart({
     setDragPreviewState(v)
   }
   const dragRef = useRef<Drag | null>(null)
+  const pressRef = useRef<Pt | null>(null)
 
   // Drawing in progress (placed points + the hovered point as preview).
   const preview: Drawing | null = useMemo(() => {
@@ -138,13 +153,14 @@ export function StudioChart({
 
   // ── Event handlers (read by the chart subscriptions through a ref) ─────
   const handlers = {
-    click(param: MouseEventParams<Time>) {
-      const prim = drawPrimRef.current
-      const c = prim?.coords()
-      if (tool === 'cursor' || !param.point || !c) return
-      const a = pixelToAnchor(c, times, param.point.x, param.point.y)
+    /** Places one point of the active tool at a pane pixel (a click that did not pan). */
+    place(point: Pt) {
+      const c = drawPrimRef.current?.coords()
+      const tool = toolRef.current
+      if (tool === 'cursor' || !c) return
+      const a = pixelToAnchor(c, times, point.x, point.y)
       if (!a) return
-      const pts = [...pending, a]
+      const pts = [...pendingRef.current, a]
       if (pts.length >= POINTS_NEEDED[tool]) {
         const nd: Drawing = { id: newDrawingId(), type: tool, points: pts, color: d.color }
         d.add(nd)
@@ -157,7 +173,7 @@ export function StudioChart({
       }
     },
     move(param: MouseEventParams<Time>) {
-      if (tool === 'cursor') return
+      if (toolRef.current === 'cursor') return
       const c = drawPrimRef.current?.coords()
       if (!param.point || !c) {
         setHover(null)
@@ -166,12 +182,18 @@ export function StudioChart({
       setHover(pixelToAnchor(c, times, param.point.x, param.point.y))
     },
     pointerDown(e: PointerEvent) {
-      if (tool !== 'cursor' || e.button !== 0) return
+      if (e.button !== 0) return
       const c = drawPrimRef.current?.coords()
       const el = mainRef.current
       if (!c || !el) return
       const r = el.getBoundingClientRect()
       const p = { x: e.clientX - r.left, y: e.clientY - r.top }
+      if (toolRef.current !== 'cursor') {
+        // Placement uses our own click detection: the chart's own click event
+        // swallows a quick second click as a double click.
+        pressRef.current = p
+        return
+      }
       const hit = hitTestDrawings(d.drawings, (a) => anchorToPixel(c, times, a), p, d.selectedId)
       if (!hit) {
         if (d.selectedId) d.setSelectedId(null)
@@ -204,7 +226,16 @@ export function StudioChart({
         setDragPreview({ ...drag.original, points })
       }
     },
-    pointerUp() {
+    pointerUp(e: PointerEvent) {
+      const press = pressRef.current
+      pressRef.current = null
+      if (press && toolRef.current !== 'cursor' && mainRef.current) {
+        const r = mainRef.current.getBoundingClientRect()
+        const p = { x: e.clientX - r.left, y: e.clientY - r.top }
+        // Moved more than a few px = the user panned the chart, not a click.
+        if (Math.hypot(p.x - press.x, p.y - press.y) <= 4) handlers.place(p)
+        return
+      }
       const drag = dragRef.current
       if (!drag) return
       dragRef.current = null
@@ -224,12 +255,14 @@ export function StudioChart({
     const mainEl = mainRef.current
     if (!mainEl || result.candles.length === 0) return
     const theme = getChartTheme(isDark)
-    const lowerEl = hasLower ? lowerRef.current : null
+    const lowerEls = lowerGroups.map((_, i) => lowerRefs.current[i]).filter((el): el is HTMLDivElement => Boolean(el))
+    const colorOf = (l: StudioLine, i: number) => lineColor(l, i, theme.up, theme.down)
 
-    // Same label width on both price axes, so the panes line up bar for bar.
+    // Same label width on every price axis, so the panes line up bar for bar.
+    const lowerValues = lowerGroups.flatMap((g) => g.lines.flatMap((l) => l.points.slice(-300).map((p) => p.v)))
     const labelLen = Math.max(
       ...result.candles.flatMap((c) => [axisPrice(c.h).length, axisPrice(c.l).length]),
-      ...lowerLines.flatMap((l) => l.points.slice(-200).map((p) => axisPrice(p.v).length)),
+      ...lowerValues.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).map((v) => axisPrice(v).length),
       6,
     )
     const pad = (s: string) => s.padStart(labelLen, FIGURE_SPACE)
@@ -254,17 +287,16 @@ export function StudioChart({
         priceFormatter: (v: number) => pad(axisPrice(v)),
       },
     }
-
-    const chart = createChart(mainEl, {
-      ...base,
-      timeScale: {
-        borderColor: theme.border,
-        timeVisible: true,
-        secondsVisible: false,
-        visible: !lowerEl,
-        tickMarkFormatter: (t: Time, type: number) => chartTickLabel(Number(t), type),
-      },
+    // Only the bottom chart shows the time axis.
+    const timeScale = (visible: boolean) => ({
+      borderColor: theme.border,
+      timeVisible: true,
+      secondsVisible: false,
+      visible,
+      tickMarkFormatter: (t: Time, type: number) => chartTickLabel(Number(t), type),
     })
+
+    const chart = createChart(mainEl, { ...base, timeScale: timeScale(lowerEls.length === 0) })
     const series = chart.addCandlestickSeries({
       upColor: theme.up,
       downColor: theme.down,
@@ -278,21 +310,17 @@ export function StudioChart({
     )
     series.setMarkers(chartMarkers(result.overlays.markers, times, { up: theme.up, down: theme.down, muted: theme.text }))
 
-    priceLines.forEach((l, i) => {
-      const s = chart.addLineSeries({
-        color: LINE_COLORS[i % LINE_COLORS.length],
-        lineWidth: 2,
-        priceLineVisible: false,
-        lastValueVisible: false,
-        crosshairMarkerVisible: false,
-        title: '',
-      })
-      s.setData(linePoints(l))
-    })
+    const addLine = (target: IChartApi, l: StudioLine, color: string, lastValueVisible: boolean) => {
+      for (const run of lineRuns(l)) {
+        const s = target.addLineSeries({ color, lineWidth: 2, priceLineVisible: false, lastValueVisible, crosshairMarkerVisible: false, title: '' })
+        s.setData(run as Parameters<typeof s.setData>[0])
+      }
+    }
+    priceLines.forEach((l, i) => addLine(chart, l, colorOf(l, i), false))
 
     const boxes = new BoxesPrimitive({ bull: theme.up, bear: theme.down, zone: '#38bdf8', text: theme.text })
     series.attachPrimitive(boxes)
-    boxes.setData(result.overlays.boxes, times)
+    boxes.setData(result.overlays.boxes, segments, times)
 
     const drawPrim = new DrawingsPrimitive(isDark ? '#18181b' : '#ffffff')
     series.attachPrimitive(drawPrim)
@@ -300,59 +328,55 @@ export function StudioChart({
 
     chartRef.current = chart
     seriesRef.current = series
+    boxesRef.current = boxes
     drawPrimRef.current = drawPrim
 
-    const onClick = (p: MouseEventParams<Time>) => handlersRef.current.click(p)
     const onMove = (p: MouseEventParams<Time>) => handlersRef.current.move(p)
-    chart.subscribeClick(onClick)
     chart.subscribeCrosshairMove(onMove)
     const onDown = (e: PointerEvent) => handlersRef.current.pointerDown(e)
     const onPMove = (e: PointerEvent) => handlersRef.current.pointerMove(e)
-    const onUp = () => handlersRef.current.pointerUp()
+    const onUp = (e: PointerEvent) => handlersRef.current.pointerUp(e)
     mainEl.addEventListener('pointerdown', onDown, true)
     mainEl.addEventListener('pointermove', onPMove)
     mainEl.addEventListener('pointerup', onUp)
     mainEl.addEventListener('pointercancel', onUp)
 
-    // Lower pane: own chart, same bars (whitespace series) and synced logical range.
-    let lower: IChartApi | null = null
-    const unsync: (() => void)[] = []
-    if (lowerEl) {
-      lower = createChart(lowerEl, {
-        ...base,
-        timeScale: {
-          borderColor: theme.border,
-          timeVisible: true,
-          secondsVisible: false,
-          tickMarkFormatter: (t: Time, type: number) => chartTickLabel(Number(t), type),
-        },
-      })
-      const ws = lower.addLineSeries({ visible: false, priceLineVisible: false, lastValueVisible: false })
+    // Lower panes: one chart per indicator group, same bars (whitespace series), synced logical range.
+    const lowers: IChartApi[] = lowerEls.map((el, g) => {
+      const lc = createChart(el, { ...base, timeScale: timeScale(g === lowerEls.length - 1) })
+      const ws = lc.addLineSeries({ visible: false, priceLineVisible: false, lastValueVisible: false })
       ws.setData(result.candles.map((c) => ({ time: toChartTime(c.t) as Time })))
-      lowerLines.forEach((l, i) => {
-        const s = lower!.addLineSeries({
-          color: LINE_COLORS[(i + priceLines.length) % LINE_COLORS.length],
-          lineWidth: 2,
-          priceLineVisible: false,
-          lastValueVisible: true,
-          crosshairMarkerVisible: false,
-          title: '',
-        })
-        s.setData(linePoints(l))
+      lowerGroups[g].lines.forEach((l, i) => {
+        if (isHistogramLine(l)) {
+          // MACD histogram: bars coloured by sign instead of a line.
+          const h = lc.addHistogramSeries({ priceLineVisible: false, lastValueVisible: false, base: 0 })
+          h.setData(
+            linePoints(l).map((p) =>
+              p.value === undefined
+                ? { time: p.time as Time }
+                : { time: p.time as Time, value: p.value, color: withAlpha(p.value >= 0 ? theme.up : theme.down, 0.55) },
+            ),
+          )
+          return
+        }
+        addLine(lc, l, colorOf(l, i + g + 1), true)
       })
+      return lc
+    })
+    const all = [chart, ...lowers]
+    const unsync: (() => void)[] = []
+    if (lowers.length > 0) {
       let syncing = false
-      const link = (from: IChartApi, to: IChartApi) => {
+      for (const from of all) {
         const h = (r: LogicalRange | null) => {
           if (!r || syncing) return
           syncing = true
-          to.timeScale().setVisibleLogicalRange(r)
+          for (const to of all) if (to !== from) to.timeScale().setVisibleLogicalRange(r)
           syncing = false
         }
         from.timeScale().subscribeVisibleLogicalRangeChange(h)
         unsync.push(() => from.timeScale().unsubscribeVisibleLogicalRangeChange(h))
       }
-      link(chart, lower)
-      link(lower, chart)
     }
 
     // Show the last ~150 bars, like a trading chart (the rest is a scroll away).
@@ -365,15 +389,21 @@ export function StudioChart({
       mainEl.removeEventListener('pointermove', onPMove)
       mainEl.removeEventListener('pointerup', onUp)
       mainEl.removeEventListener('pointercancel', onUp)
-      chart.unsubscribeClick(onClick)
       chart.unsubscribeCrosshairMove(onMove)
-      lower?.remove()
+      lowers.forEach((lc) => lc.remove())
       chart.remove()
       chartRef.current = null
       seriesRef.current = null
+      boxesRef.current = null
       drawPrimRef.current = null
     }
-  }, [result, isDark, times, priceLines, lowerLines, hasLower])
+  }, [result, isDark, times, priceLines, segments, lowerGroups])
+
+  // Entry / SL / TP of the picked trade (re-applied after the chart is recreated).
+  useEffect(() => {
+    const t = getChartTheme(isDark)
+    boxesRef.current?.setHighlight(focus?.trade ? tradeLevels(focus.trade, { up: t.up, down: t.down, muted: t.text }) : [])
+  }, [focus, result, isDark])
 
   // Push drawings to the primitive (also after the chart was recreated).
   useEffect(() => {
@@ -463,29 +493,34 @@ export function StudioChart({
           className="h-[360px] w-full sm:h-[460px]"
           style={{ cursor: tool === 'cursor' ? undefined : 'crosshair' }}
         />
-        {hasLower && (
-          <div className="relative border-t border-border/60">
+        {lowerGroups.map((g, gi) => (
+          <div key={g.key} className="relative border-t border-border/60">
             <div
-              ref={lowerRef}
+              ref={(el) => {
+                lowerRefs.current[gi] = el
+              }}
               role="img"
-              aria-label={`Panel bawah: ${lowerLines.map((l) => l.label).join(', ')}`}
-              className="h-[140px] w-full sm:h-[160px]"
+              aria-label={`Panel bawah: ${g.lines.map((l) => l.label).join(', ')}`}
+              className={gi === lowerGroups.length - 1 ? 'h-[150px] w-full sm:h-[170px]' : 'h-[120px] w-full sm:h-[140px]'}
             />
             <div className="pointer-events-none absolute left-2 top-1.5 flex flex-wrap gap-x-3 text-2xs" aria-hidden="true">
-              {lowerLines.map((l, i) => (
-                <span key={l.id} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
-                  <span className="h-0.5 w-3 rounded" style={{ backgroundColor: LINE_COLORS[(i + priceLines.length) % LINE_COLORS.length] }} />
-                  {l.label}
+              {legendEntries(g.lines, (i) => lowerColor(gi, i)).map((e) => (
+                <span key={e.label} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
+                  <span className="h-0.5 w-3 rounded" style={{ backgroundColor: e.color }} />
+                  {e.label}
                 </span>
               ))}
             </div>
           </div>
-        )}
+        ))}
         <div className="pointer-events-none absolute left-2 top-2 flex max-w-[80%] flex-wrap gap-x-3 gap-y-1 text-2xs">
-          {priceLines.map((l, i) => (
-            <span key={l.id} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
-              <span className="h-0.5 w-3 rounded" style={{ backgroundColor: LINE_COLORS[i % LINE_COLORS.length] }} aria-hidden="true" />
-              {l.label}
+          {[
+            ...legendEntries(priceLines, priceColor),
+            ...Array.from(new Map(segments.map((sg) => [sg.label, { label: sg.label, color: sg.color }])).values()),
+          ].map((e) => (
+            <span key={e.label} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
+              <span className="h-0.5 w-3 rounded" style={{ backgroundColor: e.color }} aria-hidden="true" />
+              {e.label}
             </span>
           ))}
         </div>
