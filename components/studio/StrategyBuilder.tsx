@@ -14,6 +14,7 @@ import {
   findBlock,
   LIST_META,
   listErrorCount,
+  MAX_CONDITIONS,
   newConditionRow,
   signalsForSide,
   SL_TYPES,
@@ -29,9 +30,9 @@ const SELECT =
   'flex h-10 w-full rounded-xl border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 const DIRECTIONS: { value: StudioDirection; label: string }[] = [
-  { value: 'both', label: 'Long & short' },
-  { value: 'long', label: 'Hanya long' },
-  { value: 'short', label: 'Hanya short' },
+  { value: 'both', label: 'Keduanya' },
+  { value: 'long', label: 'Long' },
+  { value: 'short', label: 'Short' },
 ]
 
 function FieldError({ id, error }: { id: string; error?: string }) {
@@ -71,7 +72,7 @@ function ConditionRowEditor({
   return (
     <li className="space-y-3 rounded-2xl border border-border bg-background/30 p-4">
       <div className="flex items-start gap-2">
-        <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid min-w-0 flex-1 grid-cols-1 gap-3">
           <div className="min-w-0 space-y-1">
             <label htmlFor={`${idBase}-block`} className="text-sm font-medium">
               Blok
@@ -173,7 +174,7 @@ function ConditionList({
 }) {
   const meta = LIST_META[list]
   const errCount = listErrorCount(errors, list)
-  const canAdd = blocksForList(catalog, list).length > 0
+  const canAdd = blocksForList(catalog, list).length > 0 && rows.length < MAX_CONDITIONS
   return (
     <details className="group rounded-2xl border border-border" open={meta.role === 'entry' || rows.length > 0 || errCount > 0 || undefined}>
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
@@ -298,9 +299,7 @@ export function StrategyBuilder({
   return (
     <div className="space-y-5">
       <div className="space-y-2">
-        <span id="studio-direction-label" className="text-sm font-medium">
-          Arah posisi
-        </span>
+        <span className="text-sm font-medium">Arah posisi</span>
         <div>
           <Segmented
             aria-label="Arah posisi"

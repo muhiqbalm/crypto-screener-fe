@@ -103,11 +103,20 @@ export interface StudioPoint {
   v: number
 }
 
+/** Line point; `v: null` is a gap (e.g. Supertrend up/down halves). */
+export interface StudioLinePoint {
+  t: number
+  v: number | null
+}
+
 export interface StudioLine {
   id: string
   label: string
   pane: 'price' | 'lower'
-  points: StudioPoint[]
+  /** Lower-pane lines: same group = same pane (MACD + Signal + Histogram); groups have their own scale. */
+  group?: string | null
+  /** Structure levels (BOS / CHoCH / sweeps) are 2-point horizontal lines. */
+  points: StudioLinePoint[]
 }
 
 export type StudioBoxKind = 'ob_bull' | 'ob_bear' | 'fvg_bull' | 'fvg_bear' | 'zone'
@@ -143,6 +152,9 @@ export interface StudioTrade {
   pnl_pct: number
   r_multiple: number | null
   exit_reason: StudioExitReason
+  sl?: number | null
+  /** null when tp.type is `none`. */
+  tp?: number | null
 }
 
 export interface StudioStats {
@@ -240,7 +252,17 @@ export interface StudioScan {
   timeframe: string
   universe: StudioUniverseId
   progress: { done: number; total: number }
-  /** Absent in the recent-scans list. */
+  bars?: number
+  /** Indonesian message when status is `error`. */
+  error?: string | null
+  /** Absent in the recent-scans list. Sorted: current signals first. */
   results?: StudioScanRow[]
   errors?: StudioScanError[]
+  /** The normalised StrategySpec the scan ran (detail only). */
+  strategy?: StrategySpec
+}
+
+export interface StudioScanCancelResponse {
+  scan_id: number
+  status: StudioScanStatus
 }

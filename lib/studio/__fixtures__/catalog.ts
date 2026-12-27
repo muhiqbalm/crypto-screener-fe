@@ -98,8 +98,8 @@ export function runResponse(over: Partial<StudioRunResponse> = {}): StudioRunRes
       markers: [{ t: T0 + 10 * STEP, kind: 'entry_long', price: 110, text: 'Long' }],
     },
     trades: [
-      { side: 'long', entry_t: T0 + 10 * STEP, entry_price: 110, exit_t: T0 + 14 * STEP, exit_price: 114, pnl_pct: 3.6, r_multiple: 1.8, exit_reason: 'tp' },
-      { side: 'short', entry_t: T0 + 20 * STEP, entry_price: 120, exit_t: T0 + 22 * STEP, exit_price: 122, pnl_pct: -1.7, r_multiple: -1, exit_reason: 'sl' },
+      { side: 'long', entry_t: T0 + 10 * STEP, entry_price: 110, exit_t: T0 + 14 * STEP, exit_price: 114, pnl_pct: 3.6, r_multiple: 1.8, exit_reason: 'tp', sl: 108, tp: 114 },
+      { side: 'short', entry_t: T0 + 20 * STEP, entry_price: 120, exit_t: T0 + 22 * STEP, exit_price: 122, pnl_pct: -1.7, r_multiple: -1, exit_reason: 'sl', sl: 122, tp: null },
     ],
     equity: [
       { t: T0, v: 100 },

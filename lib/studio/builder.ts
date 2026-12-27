@@ -74,7 +74,8 @@ export const LIST_META: Record<ConditionListId, { label: string; side: 'long' | 
 export const SL_TYPES: { value: StudioSlType; label: string; unit: string }[] = [
   { value: 'atr', label: 'ATR', unit: '× ATR' },
   { value: 'percent', label: 'Persen', unit: '%' },
-  { value: 'swing', label: 'Swing terakhir', unit: 'nilai' },
+  // Beyond the last confirmed swing, plus value × ATR(14) as buffer (backend spec.py).
+  { value: 'swing', label: 'Swing terakhir', unit: '+ × ATR' },
 ]
 
 export const TP_TYPES: { value: StudioTpType; label: string; unit: string }[] = [
@@ -84,14 +85,27 @@ export const TP_TYPES: { value: StudioTpType; label: string; unit: string }[] = 
   { value: 'none', label: 'Tanpa TP', unit: '' },
 ]
 
-/** Client-side bounds for exit/cost fields (the contract gives none; the backend has the final word). */
+/** Exit value bounds per type, inclusive (same as the backend's spec.py _VALUE_LIMITS). */
+export const SL_LIMITS: Record<StudioSlType, { min: number; max: number }> = {
+  atr: { min: 0.1, max: 20 },
+  percent: { min: 0.05, max: 50 },
+  swing: { min: 0, max: 5 },
+}
+export const TP_LIMITS: Record<Exclude<StudioTpType, 'none'>, { min: number; max: number }> = {
+  rr: { min: 0.1, max: 20 },
+  atr: { min: 0.1, max: 50 },
+  percent: { min: 0.05, max: 200 },
+}
+
+/** Other bounds (backend spec.py): max_bars 1..1000, fee and slippage 0..100 bps. */
 export const FIELD_LIMITS = {
-  slValue: { min: 0, max: 100 },
-  tpValue: { min: 0, max: 100 },
-  maxBars: { min: 1, max: 3000 },
+  maxBars: { min: 1, max: 1000 },
   feeBps: { min: 0, max: 100 },
   slippageBps: { min: 0, max: 100 },
 } as const
+
+/** Max conditions per list (backend MAX_CONDITIONS). */
+export const MAX_CONDITIONS = 6
 
 /** Starting point when the catalog has no preset (values from the contract example). */
 export const BLANK_SPEC: StrategySpec = {
@@ -236,14 +250,14 @@ function numberField(
   key: string,
   limits: { min: number; max: number },
   errors: BuilderErrors,
-  opts: { int?: boolean; positive?: boolean } = {},
+  opts: { int?: boolean } = {},
 ): number {
   const text = raw.trim()
   const n = Number(text)
   if (text === '') errors[key] = 'Wajib diisi.'
   else if (!Number.isFinite(n)) errors[key] = 'Harus angka.'
   else if (opts.int && !Number.isInteger(n)) errors[key] = 'Harus bilangan bulat.'
-  else if (opts.positive ? n <= limits.min : n < limits.min) errors[key] = opts.positive ? `Harus lebih dari ${fmt(limits.min)}.` : `Minimal ${fmt(limits.min)}.`
+  else if (n < limits.min) errors[key] = `Minimal ${fmt(limits.min)}.`
   else if (n > limits.max) errors[key] = `Maksimal ${fmt(limits.max)}.`
   return n
 }
@@ -271,6 +285,7 @@ export function builderToSpec(state: BuilderState, catalog: Pick<StudioCatalog, 
     const meta = LIST_META[list]
     const rows = state[list]
     if (meta.role === 'entry' && rows.length === 0) errors[list] = 'Tambahkan minimal satu syarat masuk.'
+    if (rows.length > MAX_CONDITIONS) errors[list] = `Maksimal ${MAX_CONDITIONS} syarat.`
     return rows.map((row, i) => {
       const base = `${list}.${i}`
       const block = findBlock(catalog, row.block)
@@ -291,8 +306,8 @@ export function builderToSpec(state: BuilderState, catalog: Pick<StudioCatalog, 
   }
 
   const e = state.exit
-  const slValue = numberField(e.slValue, 'exit.slValue', FIELD_LIMITS.slValue, errors, { positive: true })
-  const tpValue = e.tpType === 'none' ? 0 : numberField(e.tpValue, 'exit.tpValue', FIELD_LIMITS.tpValue, errors, { positive: true })
+  const slValue = numberField(e.slValue, 'exit.slValue', SL_LIMITS[e.slType] ?? SL_LIMITS.atr, errors)
+  const tpValue = e.tpType === 'none' ? 0 : numberField(e.tpValue, 'exit.tpValue', TP_LIMITS[e.tpType] ?? TP_LIMITS.rr, errors)
   const maxBars = e.maxBars.trim() === '' ? null : numberField(e.maxBars, 'exit.maxBars', FIELD_LIMITS.maxBars, errors, { int: true })
   const feeBps = numberField(state.costs.feeBps, 'costs.feeBps', FIELD_LIMITS.feeBps, errors)
   const slippageBps = numberField(state.costs.slippageBps, 'costs.slippageBps', FIELD_LIMITS.slippageBps, errors)

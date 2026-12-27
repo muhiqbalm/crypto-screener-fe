@@ -14,6 +14,14 @@ describe('studioErrorMessage', () => {
     expect(studioErrorMessage(new ApiError('server', 429, { detail: 'Scan lain masih jalan.' })).message).toBe('Scan lain masih jalan.')
   })
 
+  it('shows the detail of 502 / 503 / 504 too', () => {
+    expect(studioErrorMessage(new ApiError('server', 504, { detail: 'Uji lebih dari 15 detik. Kurangi jumlah candle.' }))).toEqual({
+      title: 'Terlalu lama',
+      message: 'Uji lebih dari 15 detik. Kurangi jumlah candle.',
+    })
+    expect(studioErrorMessage(new ApiError('server', 502, { detail: 'Data Binance gagal diambil.' })).message).toBe('Data Binance gagal diambil.')
+  })
+
   it('falls back to friendly copy without a detail', () => {
     expect(studioErrorMessage(new ApiError('server', 429), { tooMany: 'Tunggu scan lain.' }).message).toBe('Tunggu scan lain.')
     expect(studioErrorMessage(new ApiError('not_found', 404)).message).toMatch(/tidak ditemukan/)

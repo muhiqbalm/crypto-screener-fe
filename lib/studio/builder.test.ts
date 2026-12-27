@@ -64,8 +64,23 @@ describe('specToBuilder ⇄ builderToSpec', () => {
     expect(errors['entry_long.0.swing_len']).toBe('Minimal 2.')
     expect(errors['filters_long.0.length']).toBe('Harus bilangan bulat.')
     expect(errors['entry_short.0.signal']).toMatch(/sinyal/)
-    expect(errors['exit.slValue']).toMatch(/lebih dari 0/)
+    expect(errors['exit.slValue']).toBe('Minimal 0.1.')
     expect(errors['costs.feeBps']).toBe('Harus angka.')
+  })
+
+  it('checks exit values per type (backend limits) and the condition cap', () => {
+    const state = specToBuilder(PRESET_SPEC, CATALOG)
+    state.exit.slType = 'swing'
+    state.exit.slValue = '0'
+    state.exit.tpType = 'percent'
+    state.exit.tpValue = '150'
+    state.exit.maxBars = '1001'
+    expect(builderToSpec(state, CATALOG).errors).toEqual({ 'exit.maxBars': 'Maksimal 1,000.' })
+    state.exit.slType = 'percent'
+    state.exit.slValue = '60'
+    expect(builderToSpec(state, CATALOG).errors['exit.slValue']).toBe('Maksimal 50.')
+    const many = { ...state, exit: { ...state.exit, slValue: '1', maxBars: '' }, entry_long: Array.from({ length: 7 }, () => state.entry_long[0]) }
+    expect(builderToSpec(many, CATALOG).errors.entry_long).toBe('Maksimal 6 syarat.')
   })
 
   it('tp "none" needs no value; unknown blocks are flagged', () => {

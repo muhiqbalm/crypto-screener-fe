@@ -38,4 +38,11 @@ describe('studioApi', () => {
     expect((err as ApiError).status).toBe(429)
     expect(apiErrorDetail(err)).toBe('Scan lain masih jalan.')
   })
+
+  it('keeps the detail of a 5xx (Binance data / time limit)', async () => {
+    mockFetch(503, { detail: 'Kuota data Binance sedang penuh.' })
+    const err = await studioApi.getUniverse(200).catch((e: unknown) => e)
+    expect((err as ApiError).kind).toBe('server')
+    expect(apiErrorDetail(err)).toBe('Kuota data Binance sedang penuh.')
+  })
 })

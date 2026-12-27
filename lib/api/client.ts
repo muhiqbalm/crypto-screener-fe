@@ -280,7 +280,14 @@ async function _executeRequest<T>(
   }
 
   if (status >= 500 && status < 600) {
-    throw new ApiError('server', status)
+    // Keep the JSON body too (e.g. Studio 502/503/504 explain themselves).
+    let serverBody: unknown = undefined
+    try {
+      serverBody = await response.json()
+    } catch {
+      // no JSON body
+    }
+    throw new ApiError('server', status, serverBody)
   }
 
   // Other 4xx (422, 400, etc.) — treat as server error, keeping the JSON body

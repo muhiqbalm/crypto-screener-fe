@@ -4,6 +4,7 @@ import type {
   StudioRunRequest,
   StudioRunResponse,
   StudioScan,
+  StudioScanCancelResponse,
   StudioScanCreateResponse,
   StudioScanRequest,
   StudioUniverse,
@@ -33,7 +34,7 @@ export const studioApi = {
   getScan(scanId: number, signal?: AbortSignal): Promise<StudioScan> {
     return request<StudioScan>('GET', `${P}/scans/${id(scanId)}`, undefined, signal)
   },
-  cancelScan(scanId: number): Promise<StudioScan> {
-    return request<StudioScan>('POST', `${P}/scans/${id(scanId)}/cancel`)
+  cancelScan(scanId: number): Promise<StudioScanCancelResponse> {
+    return request<StudioScanCancelResponse>('POST', `${P}/scans/${id(scanId)}/cancel`)
   },
 }
