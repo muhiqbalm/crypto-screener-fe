@@ -423,7 +423,7 @@ export function ChartContainer() {
       {/* Toolbar (TradingView-style): symbol search, favourite star, timeframe, indicators, Studio */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="w-full sm:w-64">
+          <div className="min-w-0 flex-1 sm:w-64 sm:flex-none">
             {overlayLocked ? (
               <p className="flex h-10 items-center gap-2 rounded-full border bg-muted/40 px-4 text-[15px] font-semibold">
                 <CoinAvatar symbol={symbol} size="sm" />
