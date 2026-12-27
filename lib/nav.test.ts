@@ -10,51 +10,46 @@ import {
   navItemsForRole,
 } from './nav'
 
-describe('menu v2', () => {
-  it('admin sees 15 items, other accounts 9', () => {
-    expect(navItemsForRole(true)).toHaveLength(15)
-    expect(navItemsForRole(false)).toHaveLength(9)
+describe('menu v3 (grouped by question, CEO 27 Des 2026)', () => {
+  it('admin sees 14 items, other accounts 8', () => {
+    expect(navItemsForRole(true)).toHaveLength(14)
+    expect(navItemsForRole(false)).toHaveLength(8)
   })
 
-  it('non-admin menu = Beranda + 4 Pasar + Saldo + Webhook + Studio strategi + Laporan mingguan', () => {
+  it('non-admin menu = Hari ini + 3 Pasar + Chart + Studio + Laporan + Saldo', () => {
     expect(navItemsForRole(false).map((i) => i.href)).toEqual([
       '/beranda',
       '/news',
       '/whales',
       '/koin',
       '/chart',
-      '/balance',
-      '/webhook',
       '/studio',
       '/lab/report',
+      '/balance',
     ])
   })
 
-  it('has at most 3 clusters and Pasar follows the trader funnel', () => {
-    expect(NAV_CLUSTERS.length).toBeLessThanOrEqual(3)
-    expect(NAV_CLUSTERS.map((c) => c.label)).toEqual(['Pasar', 'Bot & Strategi'])
-    expect(NAV_CLUSTERS[0].sections[0].items.map((i) => i.href)).toEqual(['/news', '/whales', '/koin', '/chart'])
+  it('groups follow the question order and Pasar follows the trader funnel', () => {
+    expect(NAV_CLUSTERS.map((c) => c.label)).toEqual(['', 'Pasar', 'Chart & Strategi', 'Rapor', 'Akun'])
+    expect(NAV_CLUSTERS[1].sections[0].items.map((i) => i.href)).toEqual(['/news', '/whales', '/koin'])
   })
 
-  it('strategy items follow the work flow and the live group comes first', () => {
+  it('Chart & Strategi follows the work flow, Rapor holds the proof pages, Saldo is LIVE', () => {
     const { clusters } = navForRole(true)
-    const bot = clusters[1]
-    expect(bot.sections.map((s) => s.mode)).toEqual(['live', 'paper'])
-    expect(bot.sections[1].items.map((i) => i.label)).toEqual([
-      'Studio strategi',
-      'Uji strategi',
-      'Hasil uji',
-      'Preset',
-      'Paper berjalan',
-      'Rekam jejak sinyal',
-      'Laporan mingguan',
-    ])
+    const label = (id: string) => clusters.find((c) => c.id === id)!.sections.flatMap((s) => s.items.map((i) => i.label))
+    expect(label('strategi')).toEqual(['Chart', 'Studio strategi', 'Uji strategi', 'Hasil uji', 'Preset'])
+    expect(label('rapor')).toEqual(['Paper berjalan', 'Rekam jejak sinyal', 'Laporan mingguan'])
+    expect(clusters.find((c) => c.id === 'akun')!.sections[0].mode).toBe('live')
   })
 
-  it('no duplicate hrefs, no Universal / Screener / old Lab pages in the menu', () => {
+  it('every menu item states the question its page answers', () => {
+    for (const i of navItemsForRole(true)) expect(i.question, i.href).toMatch(/\?|\.$/)
+  })
+
+  it('no duplicate hrefs, no Universal / Screener / old Lab / settings / webhook pages in the menu', () => {
     const hrefs = navItemsForRole(true).map((i) => i.href)
     expect(new Set(hrefs).size).toBe(hrefs.length)
-    for (const old of ['/screener', '/lab/universal', '/lab/outlook', '/lab/strength', '/lab/live-check', '/settings']) {
+    for (const old of ['/screener', '/lab/universal', '/lab/outlook', '/lab/strength', '/lab/live-check', '/settings', '/webhook']) {
       expect(hrefs).not.toContain(old)
     }
   })
@@ -66,7 +61,8 @@ describe('menu v2', () => {
     expect(activeNavItem('/lab')?.label).toBe('Uji strategi')
     expect(activeNavItem('/journal')?.label).toBe('Paper berjalan')
     expect(activeNavItem('/koin/ETH')?.label).toBe('Peluang koin')
-    expect(activeNavItem('/beranda')?.label).toBe('Beranda')
+    expect(activeNavItem('/beranda')?.label).toBe('Hari ini')
+    expect(activeNavItem('/webhook')).toBeNull()
     expect(activeNavItem('/studio')?.label).toBe('Studio strategi')
     expect(activeNavItem('/studio', false)?.label).toBe('Studio strategi')
     expect(isNavItemActive({ href: '/lab', exact: true }, '/lab/presets')).toBe(false)
@@ -89,10 +85,9 @@ describe('menu v2', () => {
     expect(isReadableByAll('/lab/reports')).toBe(false)
   })
 
-  it('Studio strategi sits in the Strategi group (no 4th cluster) and lives outside the admin-only /lab gate', () => {
+  it('Studio strategi sits right after Chart and lives outside the admin-only /lab gate', () => {
     const studio = navItemsForRole(false).find((i) => i.href === '/studio')
     expect(studio?.access ?? 'all').toBe('all')
-    expect(NAV_CLUSTERS.find((c) => c.id === 'bot-strategi')?.sections.find((s) => s.id === 'strategi')?.items[0].href).toBe('/studio')
-    expect(NAV_CLUSTERS.length).toBeLessThanOrEqual(3)
+    expect(NAV_CLUSTERS.find((c) => c.id === 'strategi')?.sections[0].items[1].href).toBe('/studio')
   })
 })

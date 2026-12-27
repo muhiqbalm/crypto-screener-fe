@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 import { PageHelp, type PageHelpContent } from '@/components/shell/PageHelp'
+import { PageQuestion } from '@/components/shell/PageQuestion'
 
 export type { PageHelpContent }
 
@@ -99,6 +100,7 @@ export function PageHeader({
           {description && (
             <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">{description}</p>
           )}
+          <PageQuestion className="max-w-3xl" />
           {help && <PageHelp help={help} helpId={helpId} className="pt-0.5" />}
         </div>
         {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

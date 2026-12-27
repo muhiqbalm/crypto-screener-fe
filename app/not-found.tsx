@@ -14,7 +14,7 @@ export default function NotFound() {
         <p className="max-w-sm text-sm text-muted-foreground">Alamat ini tidak ada atau sudah dipindah.</p>
       </div>
       <Button asChild variant="outline">
-        <Link href="/beranda">Ke Beranda</Link>
+        <Link href="/beranda">Ke halaman Hari ini</Link>
       </Button>
     </main>
   )

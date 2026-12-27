@@ -1,6 +1,7 @@
 'use client'
 
-import { UserCog } from 'lucide-react'
+import Link from 'next/link'
+import { ScrollText, UserCog } from 'lucide-react'
 import { useCredentials } from '@/lib/queries/credentials'
 import { PageContainer, PageHeader, SectionHeading } from '@/components/shell/page'
 import { ErrorState } from '@/components/shell/states'
@@ -93,6 +94,15 @@ export function SettingsView() {
             </span>
           }
           description="Alert TradingView ke alamat ini menjadi order sungguhan di exchange (Binance atau OKX)."
+          actions={
+            <Link
+              href="/webhook"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-info hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ScrollText className="h-4 w-4" aria-hidden="true" />
+              Log alert &amp; contoh isi alert
+            </Link>
+          }
         />
         <WebhookConfigSettings />
       </section>

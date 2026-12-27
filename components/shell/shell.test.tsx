@@ -25,19 +25,22 @@ describe('HubTabs', () => {
 })
 
 describe('SidebarNav', () => {
-  it('admin sees both groups with LIVE / PAPER pills', () => {
+  it('admin sees the 4 titled groups, Status bot under Hari ini, LIVE on real money', () => {
     mockPath = '/beranda'
     render(<SidebarNav isAdmin adminCheck="admin" />)
-    expect(screen.getAllByRole('link')).toHaveLength(15)
+    expect(screen.getAllByRole('link')).toHaveLength(14)
     expect(screen.getByText('LIVE')).toBeInTheDocument()
-    expect(screen.getByText('PAPER')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Beranda' })).toHaveAttribute('aria-current', 'page')
+    for (const g of ['Pasar', 'Chart & Strategi', 'Rapor', 'Akun']) expect(screen.getByText(g)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Hari ini' })).toHaveAttribute('aria-current', 'page')
+    const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
+    expect(links.slice(0, 2)).toEqual(['/beranda', '/bot'])
+    expect(links).not.toContain('/webhook')
   })
 
-  it('member sees 9 items; a failed admin check is explained, not silent', () => {
+  it('member sees 8 items; a failed admin check is explained, not silent', () => {
     mockPath = '/beranda'
     render(<SidebarNav isAdmin={false} adminCheck="error" onRetryAdmin={() => {}} />)
-    expect(screen.getAllByRole('link')).toHaveLength(9)
+    expect(screen.getAllByRole('link')).toHaveLength(8)
     expect(screen.getByRole('link', { name: 'Laporan mingguan' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Studio strategi' })).toHaveAttribute('href', '/studio')
     expect(screen.getByRole('status')).toHaveTextContent('tidak bisa dicek')

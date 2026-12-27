@@ -38,7 +38,7 @@ export default function AppError({ error, unstable_retry }: ErrorProps) {
         <Button asChild variant="outline">
           <Link href="/beranda">
             <Home className="h-4 w-4" aria-hidden="true" />
-            Ke Beranda
+            Ke halaman Hari ini
           </Link>
         </Button>
       </div>
