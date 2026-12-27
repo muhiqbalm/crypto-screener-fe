@@ -1,6 +1,6 @@
 /**
- * Studio overlay lines → lightweight-charts series, shared by Pasar → Chart
- * (indicator menu) and the Studio chart, so both draw an indicator the same way.
+ * Studio overlay lines → lightweight-charts series for the /chart page: the
+ * indicator menu and a quick strategy run draw their lines the same way.
  */
 import { ColorType, CrosshairMode, type IChartApi, type ISeriesApi, type LogicalRange, type Time } from 'lightweight-charts'
 import type { StudioLine } from '@/lib/api/types/studio'

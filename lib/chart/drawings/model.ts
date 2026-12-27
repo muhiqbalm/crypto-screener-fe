@@ -1,5 +1,5 @@
 /**
- * Chart drawings (TradingView-style, shared by Pasar → Chart and Studio), pure model:
+ * Chart drawings (TradingView-style, /chart), pure model:
  * types, localStorage format (versioned + validated), and the undo stack.
  *
  * A drawing is anchored to (time, price): `t` is a candle open time in unix
@@ -60,8 +60,8 @@ export const MAX_DRAWINGS = 200
 /**
  * localStorage key per user + symbol + timeframe:
  * `bmtm.studio.drawings.v1:<user>:<SYMBOL>:<TF>` (user = account id, or "anon").
- * The same key on Pasar → Chart and in Studio, so an ETH 4H drawing shows in both
- * (the "studio" prefix is kept so drawings made before the move stay).
+ * Chart and the old Studio page shared this key; Studio is now part of /chart
+ * and the "studio" prefix is kept so existing drawings stay.
  */
 export function drawingsStorageKey(userId: string | null | undefined, symbol: string, timeframe: string): string {
   return `${STORAGE_PREFIX}:${userId || 'anon'}:${symbol.toUpperCase()}:${timeframe}`

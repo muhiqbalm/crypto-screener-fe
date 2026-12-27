@@ -17,7 +17,8 @@ import { getChartTheme } from '@/lib/chart-theme'
 import { toChartTime } from '@/lib/chart/candles'
 import { cn } from '@/lib/utils/cn'
 import type { StudioBox, StudioLine } from '@/lib/api/types/studio'
-import { legendEntries, splitOverlays } from '@/lib/studio/overlays'
+import { legendEntries, splitOverlays, tradeLevels, type ChartFocus } from '@/lib/studio/overlays'
+import { timeToLogical } from '@/lib/chart/drawings/anchor'
 import { BoxesPrimitive, DrawingsPrimitive } from './primitives'
 import { DrawingToolbar } from './drawings/DrawingToolbar'
 import { useDrawingTools } from './drawings/useDrawingTools'
@@ -138,8 +139,10 @@ interface TradingChartProps {
   priceLines?: OverlayPriceLine[]
   /** Indicator menu: lines (price pane + lower panes), OB / FVG boxes, structure levels. */
   indicators?: ChartIndicatorOverlays | null
-  /** localStorage key of the drawings (user + symbol + timeframe), shared with Studio. */
+  /** localStorage key of the drawings (user + symbol + timeframe). */
   drawingsKey: string
+  /** Strategy trade picked in the result list: centre the chart on it and highlight entry / SL / TP. */
+  focus?: ChartFocus | null
   /** Small note in the legend corner (indicator loading / error). */
   indicatorNote?: string | null
   /** Height of the whole chart block (main pane + lower panes). */
@@ -157,11 +160,13 @@ const EMPTY_BOXES: StudioBox[] = []
  * Pasar → Chart: TradingView-style candle chart.
  *
  *   - live candles (Binance websocket) on a lightweight-charts candle series;
- *   - drawings with the left toolbar (shared with Studio: same code, same storage);
+ *   - drawings with the left toolbar (one store per user + coin + timeframe);
  *   - indicator overlays (Studio blocks): price-pane lines, OB / FVG boxes and
  *     BOS / CHoCH / sweep levels, plus one lower pane per RSI / MACD / ADX group,
- *     synced bar for bar;
- *   - Lab strategy markers and price lines (admin simulation) on top.
+ *     synced bar for bar; a quick strategy run (Strategi tab) adds its zones and
+ *     lines the same way;
+ *   - strategy markers (quick run, Lab simulation) and price lines on top;
+ *   - `focus`: a trade picked in the result list is centred and its levels highlighted.
  *
  * Candles are stored in real UTC seconds. The chart library prints whatever it is given as
  * UTC, so every time handed to it (history, websocket updates, markers) is shifted to WIB
@@ -178,6 +183,7 @@ export function TradingChart({
   indicators,
   drawingsKey,
   indicatorNote,
+  focus,
   className,
 }: TradingChartProps) {
   const wrapRef      = useRef<HTMLDivElement>(null)
@@ -351,6 +357,24 @@ export function TradingChart({
         }),
       )
   }, [priceLines, isDark])
+
+  // ── Picked trade: entry / SL / TP highlight (re-applied after the chart is recreated) ──
+  useEffect(() => {
+    const t = getChartTheme(isDark)
+    boxesRef.current?.setHighlight(focus?.trade ? tradeLevels(focus.trade, { up: t.up, down: t.down, muted: t.text }) : [])
+  }, [focus, klines, isDark])
+
+  // ── Picked trade: centre the chart on its entry candle ──
+  useEffect(() => {
+    const chart = chartRef.current
+    if (!chart || !focus) return
+    const l = timeToLogical(timesRef.current, focus.t)
+    // Older than the loaded candles: nothing to scroll to (the caller explains it).
+    if (l === null || l < 0) return
+    const cur = chart.timeScale().getVisibleLogicalRange()
+    const w = cur ? Math.max(40, cur.to - cur.from) : 120
+    chart.timeScale().setVisibleLogicalRange({ from: l - w / 2, to: l + w / 2 })
+  }, [focus])
 
   // ── WebSocket live feed ───────────────────────────────────────────────────
   const connectWs = useCallback(() => {

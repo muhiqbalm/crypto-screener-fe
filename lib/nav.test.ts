@@ -11,19 +11,18 @@ import {
 } from './nav'
 
 describe('menu v3 (grouped by question, CEO 27 Des 2026)', () => {
-  it('admin sees 14 items, other accounts 8', () => {
-    expect(navItemsForRole(true)).toHaveLength(14)
-    expect(navItemsForRole(false)).toHaveLength(8)
+  it('admin sees 13 items, other accounts 7', () => {
+    expect(navItemsForRole(true)).toHaveLength(13)
+    expect(navItemsForRole(false)).toHaveLength(7)
   })
 
-  it('non-admin menu = Hari ini + 3 Pasar + Chart + Studio + Laporan + Saldo', () => {
+  it('non-admin menu = Hari ini + 3 Pasar + Chart + Laporan + Saldo', () => {
     expect(navItemsForRole(false).map((i) => i.href)).toEqual([
       '/beranda',
       '/news',
       '/whales',
       '/koin',
       '/chart',
-      '/studio',
       '/lab/report',
       '/balance',
     ])
@@ -37,7 +36,7 @@ describe('menu v3 (grouped by question, CEO 27 Des 2026)', () => {
   it('Chart & Strategi follows the work flow, Rapor holds the proof pages, Saldo is LIVE', () => {
     const { clusters } = navForRole(true)
     const label = (id: string) => clusters.find((c) => c.id === id)!.sections.flatMap((s) => s.items.map((i) => i.label))
-    expect(label('strategi')).toEqual(['Chart', 'Studio strategi', 'Uji strategi', 'Hasil uji', 'Preset'])
+    expect(label('strategi')).toEqual(['Chart', 'Uji strategi', 'Hasil uji', 'Preset'])
     expect(label('rapor')).toEqual(['Paper berjalan', 'Rekam jejak sinyal', 'Laporan mingguan'])
     expect(clusters.find((c) => c.id === 'akun')!.sections[0].mode).toBe('live')
   })
@@ -63,8 +62,8 @@ describe('menu v3 (grouped by question, CEO 27 Des 2026)', () => {
     expect(activeNavItem('/koin/ETH')?.label).toBe('Peluang koin')
     expect(activeNavItem('/beranda')?.label).toBe('Hari ini')
     expect(activeNavItem('/webhook')).toBeNull()
-    expect(activeNavItem('/studio')?.label).toBe('Studio strategi')
-    expect(activeNavItem('/studio', false)?.label).toBe('Studio strategi')
+    expect(activeNavItem('/studio')?.label).toBe('Chart')
+    expect(activeNavItem('/studio', false)?.label).toBe('Chart')
     expect(isNavItemActive({ href: '/lab', exact: true }, '/lab/presets')).toBe(false)
   })
 
@@ -85,9 +84,13 @@ describe('menu v3 (grouped by question, CEO 27 Des 2026)', () => {
     expect(isReadableByAll('/lab/reports')).toBe(false)
   })
 
-  it('Studio strategi sits right after Chart and lives outside the admin-only /lab gate', () => {
-    const studio = navItemsForRole(false).find((i) => i.href === '/studio')
-    expect(studio?.access ?? 'all').toBe('all')
-    expect(NAV_CLUSTERS.find((c) => c.id === 'strategi')?.sections[0].items[1].href).toBe('/studio')
+  it('Chart (with the ex Studio strategi tabs) is for every member and leads Chart & Strategi; no Studio item left', () => {
+    const chart = navItemsForRole(false).find((i) => i.href === '/chart')
+    expect(chart?.access ?? 'all').toBe('all')
+    expect(chart?.label).toBe('Chart')
+    expect(chart?.hint).toBe('Candle live, gambar, indikator & uji strategi cepat')
+    expect(chart?.question).toBe('Harga koin ini sedang di mana, dan strategi ini memberi sinyal di mana?')
+    expect(NAV_CLUSTERS.find((c) => c.id === 'strategi')?.sections[0].items[0].href).toBe('/chart')
+    expect(navItemsForRole(true).some((i) => i.href === '/studio' || i.label === 'Studio strategi')).toBe(false)
   })
 })

@@ -6,8 +6,10 @@
  *     by a primitive (up to 40 per block; as series they would flood the legend);
  *   - lower-pane lines → one pane per `group` (each group has its own scale).
  */
-import type { StudioLine, StudioTrade } from '@/lib/api/types/studio'
+import type { StudioBox, StudioLine, StudioMarker, StudioTrade } from '@/lib/api/types/studio'
+import type { OverlayMarker } from '@/lib/lab/overlay'
 import { toChartTime } from '@/lib/chart/candles'
+import { timeToLogical } from '@/lib/chart/drawings/anchor'
 
 export interface ChartPoint {
   time: number
@@ -130,4 +132,62 @@ export function lineRuns(line: StudioLine): { time: number; value: number }[][] 
   }
   if (cur.length > 0) runs.push(cur)
   return runs
+}
+
+/** A trade picked in the result list: the chart centres on it and highlights its entry / SL / TP. */
+export interface ChartFocus {
+  t: number
+  /** Changes on every click so the same trade can be focused twice. */
+  nonce: number
+  trade?: StudioTrade
+}
+
+/**
+ * Run markers → chart overlay markers, snapped to the chart's candle times
+ * (UTC seconds) and sorted. Markers outside the loaded candles are dropped and
+ * counted (the chart may show fewer candles than the run used).
+ */
+export function runMarkers(
+  markers: StudioMarker[],
+  times: readonly number[],
+  colors: { up: string; down: string; muted: string },
+): { markers: OverlayMarker[]; dropped: number } {
+  const out: OverlayMarker[] = []
+  let dropped = 0
+  for (const m of markers) {
+    const l = timeToLogical(times, m.t)
+    const i = l === null ? -1 : Math.round(l)
+    if (i < 0 || i >= times.length) {
+      dropped++
+      continue
+    }
+    const time = times[i]
+    switch (m.kind) {
+      case 'entry_long':
+        out.push({ time, position: 'belowBar', shape: 'arrowUp', color: colors.up, text: m.text })
+        break
+      case 'entry_short':
+        out.push({ time, position: 'aboveBar', shape: 'arrowDown', color: colors.down, text: m.text })
+        break
+      case 'exit_tp':
+        out.push({ time, position: 'aboveBar', shape: 'circle', color: colors.up, text: m.text })
+        break
+      case 'exit_sl':
+        out.push({ time, position: 'belowBar', shape: 'square', color: colors.down, text: m.text })
+        break
+      default:
+        out.push({ time, position: 'aboveBar', shape: 'circle', color: colors.muted, text: m.text })
+    }
+  }
+  return { markers: out.sort((a, b) => a.time - b.time), dropped }
+}
+
+/** Indicator overlays + strategy-run overlays on one chart; null when neither is there. */
+export function mergeOverlays(
+  ...sources: ({ lines: StudioLine[]; boxes: StudioBox[] } | null | undefined)[]
+): { lines: StudioLine[]; boxes: StudioBox[] } | null {
+  const present = sources.filter((s): s is { lines: StudioLine[]; boxes: StudioBox[] } => Boolean(s))
+  if (present.length === 0) return null
+  if (present.length === 1) return present[0]
+  return { lines: present.flatMap((s) => s.lines), boxes: present.flatMap((s) => s.boxes) }
 }

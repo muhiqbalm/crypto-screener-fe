@@ -71,7 +71,7 @@ function ToolButton({
 }
 
 /**
- * TradingView-style vertical toolbar on the left edge of the chart (Pasar → Chart and Studio):
+ * TradingView-style vertical toolbar on the left edge of the chart (/chart):
  * cursor + one button per drawing tool, colour presets, undo, delete selected
  * and "Hapus semua" (asks first). Every button has an Indonesian label + tooltip.
  */

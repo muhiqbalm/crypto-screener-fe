@@ -99,7 +99,6 @@ describe('ChartContainer (Pasar → Chart)', () => {
       ['BTC', 'ETH', 'SOL', 'ZEC', 'LINK', 'AAVE', 'AVAX', 'DOGE', 'HYPE'],
     )
     expect(chartProps.last?.drawingsKey).toBe('bmtm.studio.drawings.v1:u1:BTCUSDT:4h')
-    expect(screen.getByRole('link', { name: /Uji strategi di Studio/ })).toHaveAttribute('href', '/studio?symbol=BTCUSDT&tf=4h')
   })
 
   it('symbol search picks any coin into the URL; the star saves favourites per user', async () => {
@@ -136,6 +135,8 @@ describe('ChartContainer (Pasar → Chart)', () => {
     })
     await waitFor(() => expect((chartProps.last?.indicators as { lines: unknown[] } | null)?.lines).toHaveLength(1))
     expect(screen.getByRole('button', { name: /Indikator/ })).toHaveTextContent('1')
+    // The Indikator tab (default) lists the same indicator inline.
+    expect(within(screen.getByRole('list', { name: 'Indikator aktif' })).getByText(/Tren EMA/)).toBeInTheDocument()
   })
 
   it('does not request indicators on timeframes the engine does not cover', async () => {
@@ -147,6 +148,5 @@ describe('ChartContainer (Pasar → Chart)', () => {
     await act(() => new Promise((r) => setTimeout(r, 700)))
     expect(overlays).not.toHaveBeenCalled()
     expect(chartProps.last?.indicators).toBeNull()
-    expect(screen.getByRole('link', { name: /Uji strategi di Studio/ })).toHaveAttribute('href', '/studio?symbol=BTCUSDT')
   })
 })

@@ -30,7 +30,7 @@ import { studioErrorMessage } from '@/lib/studio/errors'
 import { SortHeader } from './SortHeader'
 
 const SELECT =
-  'flex h-10 w-full rounded-xl border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'flex h-11 w-full rounded-xl border border-input bg-transparent px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function ScanResultsTable({ rows, onOpen }: { rows: StudioScanRow[]; onOpen: (row: StudioScanRow) => void }) {
   const [key, setKey] = useState<ScanSortKey>('signal')
@@ -54,7 +54,7 @@ export function ScanResultsTable({ rows, onOpen }: { rows: StudioScanRow[]; onOp
           Hanya yang ada sinyal sekarang
           <span className="num text-muted-foreground">({formatCount(withSignal)})</span>
         </label>
-        <span className="text-2xs text-muted-foreground">Klik baris untuk membuka koinnya di tab Chart.</span>
+        <span className="text-2xs text-muted-foreground">Klik koin untuk membukanya di chart.</span>
       </div>
       {sorted.length === 0 ? (
         <EmptyState
@@ -63,25 +63,26 @@ export function ScanResultsTable({ rows, onOpen }: { rows: StudioScanRow[]; onOp
         />
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border">
-          <table className="w-full min-w-[860px] whitespace-nowrap text-sm">
-            <caption className="sr-only">Hasil scan per koin. Klik baris untuk membuka di chart.</caption>
+          <table className="w-full whitespace-nowrap text-sm">
+            <caption className="sr-only">Hasil scan per koin. Klik koin untuk membukanya di chart.</caption>
             <thead className="border-b border-border bg-muted/30 text-2xs">
               <tr>
                 <SortHeader label="Koin" sortKey="symbol" {...h} />
-                <SortHeader label="Sinyal sekarang" sortKey="signal" {...h} />
-                <SortHeader label="Candle sejak sinyal" sortKey="bars_since" {...h} align="right" />
-                <SortHeader label="Trade" sortKey="trades" {...h} align="right" />
-                <SortHeader label="Win rate" sortKey="win_rate" {...h} align="right" />
-                <SortHeader label="PF" sortKey="profit_factor" {...h} align="right" />
+                <SortHeader label="Sinyal" sortKey="signal" {...h} />
                 <SortHeader label="Return" sortKey="total_return_pct" {...h} align="right" />
-                <SortHeader label="Max DD" sortKey="max_drawdown_pct" {...h} align="right" />
-                <SortHeader label="Volume 24j" sortKey="quote_volume_24h" {...h} align="right" />
+                <SortHeader label="PF" sortKey="profit_factor" {...h} align="right" />
+                <SortHeader label="Win rate" sortKey="win_rate" {...h} align="right" />
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {sorted.map((r) => (
-                <tr key={r.symbol} onClick={() => onOpen(r)} className="cursor-pointer hover:bg-accent/50">
-                  <td className="px-3 py-2.5">
+                <tr
+                  key={r.symbol}
+                  onClick={() => onOpen(r)}
+                  className="cursor-pointer hover:bg-accent/50"
+                  title={`${formatCount(r.stats?.trades)} trade · max DD ${formatPct(r.stats?.max_drawdown_pct)} · volume 24j ${formatUsdCompact(r.quote_volume_24h)}`}
+                >
+                  <td className="px-2 py-1.5">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -89,34 +90,30 @@ export function ScanResultsTable({ rows, onOpen }: { rows: StudioScanRow[]; onOp
                         onOpen(r)
                       }}
                       aria-label={`Buka ${r.symbol} di chart`}
-                      className="num inline-flex cursor-pointer items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="num inline-flex min-h-11 cursor-pointer items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9"
                     >
                       <CoinAvatar symbol={r.symbol} size="sm" />
-                      {r.symbol}
+                      {r.symbol.replace(/USDT$/, '')}
                     </button>
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-2 py-1.5">
                     {r.signal_now ? (
-                      <span title={r.signal_now.reasons.join(' · ')}>
+                      <span title={r.signal_now.reasons.join(' · ')} className="inline-flex flex-col items-start gap-0.5">
                         <DirectionBadge direction={r.signal_now.side} size="xs" label={r.signal_now.side === 'long' ? 'Long' : 'Short'} />
                       </span>
                     ) : (
                       <span className="text-muted-foreground" aria-label="Tidak ada sinyal">
-                        –
+                        {r.bars_since_last_signal === null ? '–' : <span className="num text-2xs">{formatCount(r.bars_since_last_signal)} candle lalu</span>}
                       </span>
                     )}
                   </td>
-                  <td className="num px-3 py-2.5 text-right">{r.bars_since_last_signal === null ? '—' : formatCount(r.bars_since_last_signal)}</td>
-                  <td className="num px-3 py-2.5 text-right">{formatCount(r.stats?.trades)}</td>
-                  <td className="num px-3 py-2.5 text-right">{formatPct(r.stats?.win_rate)}</td>
-                  <td className={cn('num px-3 py-2.5 text-right', r.stats?.profit_factor !== null && (r.stats?.profit_factor ?? 1) < 1 && 'text-bearish')}>
-                    {formatNumber(r.stats?.profit_factor)}
-                  </td>
-                  <td className={cn('num px-3 py-2.5 text-right font-semibold', signClass(r.stats?.total_return_pct))}>
+                  <td className={cn('num px-2 py-1.5 text-right font-semibold', signClass(r.stats?.total_return_pct))}>
                     {formatPct(r.stats?.total_return_pct, { signed: true })}
                   </td>
-                  <td className="num px-3 py-2.5 text-right">{formatPct(r.stats?.max_drawdown_pct)}</td>
-                  <td className="num px-3 py-2.5 text-right text-muted-foreground">{formatUsdCompact(r.quote_volume_24h)}</td>
+                  <td className={cn('num px-2 py-1.5 text-right', r.stats?.profit_factor !== null && (r.stats?.profit_factor ?? 1) < 1 && 'text-bearish')}>
+                    {formatNumber(r.stats?.profit_factor)}
+                  </td>
+                  <td className="num px-2 py-1.5 text-right">{formatPct(r.stats?.win_rate)}</td>
                 </tr>
               ))}
             </tbody>
@@ -223,7 +220,7 @@ function RecentStudioScans({ activeId, onPick }: { activeId: number | null; onPi
       ) : q.error ? (
         <ErrorState title="Daftar scan gagal dimuat" message={studioErrorMessage(q.error).message} onRetry={() => q.refetch()} compact />
       ) : scans.length === 0 ? (
-        <EmptyState title="Belum ada scan" description="Atur strategi di tab Chart, pilih kumpulan koin, lalu mulai scan." />
+        <EmptyState title="Belum ada scan" description="Atur strategi di tab Strategi, pilih kumpulan koin, lalu mulai scan." />
       ) : (
         <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border">
           {scans.map((s) => (
@@ -260,9 +257,9 @@ function RecentStudioScans({ activeId, onPick }: { activeId: number | null; onPi
 }
 
 /**
- * Scan koin tab: one strategy (the builder's) across many perps. Start a scan,
- * watch it fill in (polling), cancel, sort / filter the table, open a row in
- * the Chart tab.
+ * Cari koin tab of the chart side panel: one strategy (the Strategi tab's)
+ * across many perps. Start a scan, watch it fill in (polling), cancel, sort /
+ * filter the table, open a row on the chart. Laid out for the narrow panel.
  */
 export function ScanTab({
   universe,
@@ -291,11 +288,12 @@ export function ScanTab({
   onPickScan: (id: number) => void
   onOpen: (row: StudioScanRow, scan: StudioScan) => void
 }) {
+  const supported = timeframes.includes(timeframe)
   return (
-    <div className="space-y-6">
-      <Panel title="Scan banyak koin" icon={Grid3x3} tone="lab" description="Strategi yang sama dengan tab Chart, dijalankan di banyak koin sekaligus.">
+    <div className="space-y-5">
+      <Panel title="Cari koin bersinyal" icon={Grid3x3} tone="lab" description="Strategi dari tab Strategi, dijalankan di banyak koin sekaligus.">
         <div className="space-y-5">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_200px]">
+          <div className="grid grid-cols-1 gap-4">
             <div className="space-y-2">
               <span className="text-sm font-medium">Kumpulan koin</span>
               <div className="overflow-x-auto">
@@ -306,7 +304,17 @@ export function ScanTab({
               <label htmlFor="studio-scan-tf" className="text-sm font-medium">
                 Timeframe
               </label>
-              <select id="studio-scan-tf" value={timeframe} onChange={(e) => onTimeframe(e.target.value)} className={SELECT}>
+              <select
+                id="studio-scan-tf"
+                value={supported ? timeframe : ''}
+                onChange={(e) => onTimeframe(e.target.value)}
+                className={SELECT}
+              >
+                {!supported && (
+                  <option value="" disabled className="bg-popover">
+                    {timeframe} (tidak bisa)
+                  </option>
+                )}
                 {timeframes.map((tf) => (
                   <option key={tf} value={tf} className="bg-popover">
                     {tf}
@@ -316,7 +324,7 @@ export function ScanTab({
             </div>
           </div>
           <p className="rounded-2xl bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
-            Strategi: <span className="font-semibold text-foreground">{strategyLabel}</span>. Ubah di tab Chart.
+            Strategi: <span className="font-semibold text-foreground">{strategyLabel}</span>. Ubah di tab Strategi.
           </p>
           {startError && (
             <div role="alert" className="rounded-2xl border border-warn/40 bg-warn/10 px-4 py-3 text-sm">
@@ -324,7 +332,7 @@ export function ScanTab({
               <p>{startError.message}</p>
             </div>
           )}
-          <Button size="lg" onClick={onStart} disabled={starting} className="gap-2">
+          <Button size="lg" onClick={onStart} disabled={starting || !supported} className="h-12 w-full gap-2">
             {starting ? <Loader2 className="animate-spin" /> : <Play />}
             Mulai scan
           </Button>
