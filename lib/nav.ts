@@ -14,7 +14,6 @@ import {
   PlayCircle,
   Radar,
   Scale,
-  Shapes,
   Trophy,
   Wallet,
   History,
@@ -31,7 +30,7 @@ import { coinOf } from '@/lib/utils/format'
  *
  *   Hari ini           Hari ini (Beranda) · Status bot
  *   PASAR              Sentimen & berita → Arus besar → Peluang koin
- *   CHART & STRATEGI   Chart → Studio strategi → Uji strategi → Hasil uji → Preset
+ *   CHART & STRATEGI   Chart (incl. the old Studio strategi) → Uji strategi → Hasil uji → Preset
  *   RAPOR              Paper berjalan · Rekam jejak sinyal · Laporan mingguan
  *   AKUN               Saldo & posisi [LIVE]
  *   USER HUB           (components/shell/UserHub.tsx): Akun & koneksi, where the
@@ -40,9 +39,12 @@ import { coinOf } from '@/lib/utils/format'
  * Every item carries `question`: the one question its page answers, printed on
  * the page as "Halaman ini menjawab: …" (components/shell/PageQuestion.tsx).
  *
- * Admin sees 14 items, everyone else 8 (Laporan mingguan and Studio strategi are
- * readable by all, CEO decision / KONTRAK-STUDIO.md). `access` is a UI hint only: the backend enforces every
- * permission.
+ * Admin sees 13 items, everyone else 7. Chart is for every logged-in member: its
+ * Strategi / Cari koin tabs (ex Studio strategi, merged 27 Des 2026; /studio
+ * redirects to /chart?tab=strategi) use the Studio API, open to all
+ * (KONTRAK-STUDIO.md); its Lab tab is admin only. Laporan mingguan is readable
+ * by all (CEO decision K1). `access` is a UI hint only: the backend enforces
+ * every permission.
  */
 
 export type NavAccess = 'all' | 'admin'
@@ -150,21 +152,15 @@ export const NAV_CLUSTERS: NavCluster[] = [
       {
         id: 'strategi',
         items: [
+          // Chart + quick strategy tester (ex Studio strategi) for every logged-in
+          // member (KONTRAK-STUDIO.md: Studio routes use lab_user auth).
           {
             href: '/chart',
             label: 'Chart',
-            hint: 'Candle live, gambar garis & indikator',
-            question: 'Harga koin ini sedang di mana? Gambar garis dan pasang indikator.',
+            hint: 'Candle live, gambar, indikator & uji strategi cepat',
+            question: 'Harga koin ini sedang di mana, dan strategi ini memberi sinyal di mana?',
             icon: CandlestickChart,
-          },
-          // Quick TradingView-style tester; every logged-in team member
-          // (KONTRAK-STUDIO.md: same auth as the Lab routes, lab_user).
-          {
-            href: '/studio',
-            label: 'Studio strategi',
-            hint: 'Coba strategi di chart & cari koin bersinyal',
-            question: 'Strategi ini memberi sinyal di koin mana, dan hasilnya bagaimana?',
-            icon: Shapes,
+            activePrefixes: ['/studio'],
           },
           {
             href: '/lab',
@@ -271,7 +267,7 @@ export function navForRole(isAdmin: boolean): { home: NavItem; clusters: NavClus
   return { home: HOME_ITEM, clusters }
 }
 
-/** Every menu item a role sees, Hari ini first (admin 14, others 8). */
+/** Every menu item a role sees, Hari ini first (admin 13, others 7). */
 export function navItemsForRole(isAdmin: boolean): NavItem[] {
   const { home, clusters } = navForRole(isAdmin)
   return [home, ...clusters.flatMap((c) => c.sections.flatMap((s) => s.items))]

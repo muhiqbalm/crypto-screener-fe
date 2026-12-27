@@ -11,6 +11,8 @@ describe('legacy redirects', () => {
     expect(map['/lab/outlook']).toMatchObject({ destination: '/koin', permanent: false })
     expect(map['/lab/strength']).toMatchObject({ destination: '/koin?view=terkuat', permanent: false })
     expect(map['/lab/live-check']).toMatchObject({ destination: '/bot', permanent: false })
+    // Studio strategi now lives in the Chart page (Strategi tab); ?symbol / ?tf pass through.
+    expect(map['/studio']).toMatchObject({ destination: '/chart?tab=strategi', permanent: false })
     expect(list).toHaveLength(LEGACY_REDIRECTS.length)
   })
 

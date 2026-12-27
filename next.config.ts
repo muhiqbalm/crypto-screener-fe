@@ -76,6 +76,9 @@ export const LEGACY_REDIRECTS = [
   { source: "/lab/outlook", destination: "/koin", permanent: false },
   { source: "/lab/strength", destination: "/koin?view=terkuat", permanent: false },
   { source: "/lab/live-check", destination: "/bot", permanent: false },
+  // Studio strategi merged into Chart (27 Des 2026): `/studio?symbol=SOL&tf=1h`
+  // → `/chart?tab=strategi&symbol=SOL&tf=1h`.
+  { source: "/studio", destination: "/chart?tab=strategi", permanent: false },
 ] as const;
 
 const nextConfig: NextConfig = {
