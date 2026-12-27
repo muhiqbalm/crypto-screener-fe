@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { DRAWING_COLORS, TOOL_LABEL, type DrawingTool } from '@/lib/studio/drawings/model'
+import { DRAWING_COLORS, TOOL_LABEL, type DrawingTool } from '@/lib/chart/drawings/model'
 
 const TOOLS: { tool: DrawingTool; Icon: LucideIcon }[] = [
   { tool: 'cursor', Icon: MousePointer2 },
@@ -71,10 +71,23 @@ function ToolButton({
 }
 
 /**
- * TradingView-style vertical toolbar on the left edge of the Studio chart:
+ * TradingView-style vertical toolbar on the left edge of the chart (Pasar → Chart and Studio):
  * cursor + one button per drawing tool, colour presets, undo, delete selected
  * and "Hapus semua" (asks first). Every button has an Indonesian label + tooltip.
  */
+export interface DrawingToolbarProps {
+  tool: DrawingTool
+  onTool: (t: DrawingTool) => void
+  color: string
+  onColor: (c: string) => void
+  canUndo: boolean
+  onUndo: () => void
+  hasSelection: boolean
+  onDeleteSelected: () => void
+  count: number
+  onClearAll: () => void
+}
+
 export function DrawingToolbar({
   tool,
   onTool,
@@ -86,24 +99,13 @@ export function DrawingToolbar({
   onDeleteSelected,
   count,
   onClearAll,
-}: {
-  tool: DrawingTool
-  onTool: (t: DrawingTool) => void
-  color: string
-  onColor: (c: string) => void
-  canUndo: boolean
-  onUndo: () => void
-  hasSelection: boolean
-  onDeleteSelected: () => void
-  count: number
-  onClearAll: () => void
-}) {
+}: DrawingToolbarProps) {
   return (
     <div
       role="toolbar"
       aria-label="Alat gambar"
       aria-orientation="vertical"
-      className="flex w-11 shrink-0 flex-col items-center gap-1 border-r border-border/60 py-2"
+      className="flex w-11 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border/60 py-2 [scrollbar-width:none]"
     >
       {TOOLS.map(({ tool: t, Icon }) => (
         <ToolButton key={t} label={t === 'cursor' ? `${TOOL_LABEL[t]} (Esc)` : TOOL_LABEL[t]} active={tool === t} onClick={() => onTool(t)}>

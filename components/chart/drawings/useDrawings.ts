@@ -11,7 +11,7 @@ import {
   undoHistory,
   type Drawing,
   type DrawingHistory,
-} from '@/lib/studio/drawings/model'
+} from '@/lib/chart/drawings/model'
 
 function storage(): Storage | null {
   try {

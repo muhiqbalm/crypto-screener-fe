@@ -36,12 +36,15 @@ export function CoinPicker({
   universe,
   loading,
   failed,
+  compact,
 }: {
   value: string
   onChange: (symbol: string) => void
   universe: StudioUniverseSymbol[]
   loading?: boolean
   failed?: boolean
+  /** Toolbar size (Pasar → Chart): label for screen readers only, no helper line under the input. */
+  compact?: boolean
 }) {
   const id = useId()
   const listId = `${id}-list`
@@ -86,9 +89,9 @@ export function CoinPicker({
   }
 
   return (
-    <div className="relative min-w-0 space-y-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        Koin
+    <div className={cn('relative min-w-0', !compact && 'space-y-1')}>
+      <label htmlFor={id} className={compact ? 'sr-only' : 'text-sm font-medium'}>
+        {compact ? 'Cari koin' : 'Koin'}
       </label>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
@@ -112,50 +115,55 @@ export function CoinPicker({
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 120)}
           onKeyDown={onKeyDown}
-          className="h-11 pl-9 text-base"
+          className={compact ? 'h-10 rounded-full pl-9 text-[15px] placeholder:text-foreground/80' : 'h-11 pl-9 text-base'}
         />
+        {open && options.length > 0 && (
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label="Daftar koin"
+            className={cn(
+              'absolute left-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-xl',
+              compact ? 'w-[min(22rem,calc(100vw-2rem))]' : 'right-0',
+            )}
+          >
+            {options.map((o, i) => (
+              <li
+                key={o.symbol}
+                id={`${id}-opt-${i}`}
+                role="option"
+                aria-selected={i === active}
+                onMouseDown={(e) => {
+                  e.preventDefault()
+                  pick(o.symbol)
+                }}
+                onMouseEnter={() => setActive(i)}
+                className={cn(
+                  'flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm',
+                  i === active ? 'bg-accent text-foreground' : 'text-muted-foreground',
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <CoinAvatar symbol={o.symbol} size="sm" />
+                  <span className="num truncate font-semibold text-foreground">{o.symbol}</span>
+                  {o.row?.in_bmtm29 && <span className="rounded-full bg-brand/15 px-1.5 text-2xs font-semibold text-brand">BMTM</span>}
+                  {!o.row && <span className="text-2xs">pakai simbol ini</span>}
+                </span>
+                {o.row && <span className="num shrink-0 text-2xs">vol 24j {formatUsdCompact(o.row.quote_volume_24h)}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <p className="flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
-        <span>
-          Dipilih: <span className="num font-semibold text-foreground">{value}</span>
-        </span>
-        {current?.in_bmtm29 && <span className="rounded-full bg-brand/15 px-1.5 font-semibold text-brand">BMTM</span>}
-        {loading && <span>memuat daftar koin…</span>}
-        {failed && <span className="text-warn">daftar koin gagal dimuat; ketik simbol langsung</span>}
-      </p>
-      {open && options.length > 0 && (
-        <ul
-          id={listId}
-          role="listbox"
-          aria-label="Daftar koin"
-          className="absolute left-0 right-0 top-[4.75rem] z-30 max-h-80 overflow-y-auto rounded-2xl border border-border bg-popover p-1 shadow-xl"
-        >
-          {options.map((o, i) => (
-            <li
-              key={o.symbol}
-              id={`${id}-opt-${i}`}
-              role="option"
-              aria-selected={i === active}
-              onMouseDown={(e) => {
-                e.preventDefault()
-                pick(o.symbol)
-              }}
-              onMouseEnter={() => setActive(i)}
-              className={cn(
-                'flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm',
-                i === active ? 'bg-accent text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <CoinAvatar symbol={o.symbol} size="sm" />
-                <span className="num truncate font-semibold text-foreground">{o.symbol}</span>
-                {o.row?.in_bmtm29 && <span className="rounded-full bg-brand/15 px-1.5 text-2xs font-semibold text-brand">BMTM</span>}
-                {!o.row && <span className="text-2xs">pakai simbol ini</span>}
-              </span>
-              {o.row && <span className="num shrink-0 text-2xs">vol 24j {formatUsdCompact(o.row.quote_volume_24h)}</span>}
-            </li>
-          ))}
-        </ul>
+      {!compact && (
+        <p className="flex flex-wrap items-center gap-x-2 text-2xs text-muted-foreground">
+          <span>
+            Dipilih: <span className="num font-semibold text-foreground">{value}</span>
+          </span>
+          {current?.in_bmtm29 && <span className="rounded-full bg-brand/15 px-1.5 font-semibold text-brand">BMTM</span>}
+          {loading && <span>memuat daftar koin…</span>}
+          {failed && <span className="text-warn">daftar koin gagal dimuat; ketik simbol langsung</span>}
+        </p>
       )}
     </div>
   )

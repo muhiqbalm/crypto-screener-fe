@@ -45,4 +45,14 @@ describe('studioApi', () => {
     expect((err as ApiError).kind).toBe('server')
     expect(apiErrorDetail(err)).toBe('Kuota data Binance sedang penuh.')
   })
+
+  it('posts the chart indicators to /api/v1/studio/overlays', async () => {
+    const fetch = mockFetch(200, { symbol: 'ETHUSDT', timeframe: '4h', candles: [], overlays: { lines: [], boxes: [], markers: [] } })
+    const body = { symbol: 'ETHUSDT', timeframe: '4h', bars: 1000, blocks: [{ block: 'ema_trend', params: { length: 200 } }] }
+    await studioApi.overlays(body)
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toMatch(/\/api\/v1\/studio\/overlays$/)
+    expect(init.method).toBe('POST')
+    expect(JSON.parse(String(init.body))).toEqual(body)
+  })
 })

@@ -1,6 +1,8 @@
 import { request } from './client'
 import type {
   StudioCatalog,
+  StudioOverlaysRequest,
+  StudioOverlaysResponse,
   StudioRunRequest,
   StudioRunResponse,
   StudioScan,
@@ -14,7 +16,7 @@ import type {
 const P = '/api/v1/studio'
 const id = (v: number | string) => encodeURIComponent(String(v))
 
-/** Studio strategi endpoints: catalog, one-symbol run, universe and the scanner. */
+/** Studio strategi endpoints: catalog, one-symbol run, chart indicators, universe and the scanner. */
 export const studioApi = {
   getCatalog(signal?: AbortSignal): Promise<StudioCatalog> {
     return request<StudioCatalog>('GET', `${P}/catalog`, undefined, signal)
@@ -24,6 +26,10 @@ export const studioApi = {
   },
   run(body: StudioRunRequest, signal?: AbortSignal): Promise<StudioRunResponse> {
     return request<StudioRunResponse>('POST', `${P}/run`, body, signal)
+  },
+  /** Indicator drawings for the Pasar chart (same blocks as /run, no backtest). */
+  overlays(body: StudioOverlaysRequest, signal?: AbortSignal): Promise<StudioOverlaysResponse> {
+    return request<StudioOverlaysResponse>('POST', `${P}/overlays`, body, signal)
   },
   createScan(body: StudioScanRequest): Promise<StudioScanCreateResponse> {
     return request<StudioScanCreateResponse>('POST', `${P}/scans`, body)
