@@ -11,12 +11,12 @@ import {
 } from './nav'
 
 describe('menu v2', () => {
-  it('admin sees 14 items, other accounts 8', () => {
-    expect(navItemsForRole(true)).toHaveLength(14)
-    expect(navItemsForRole(false)).toHaveLength(8)
+  it('admin sees 15 items, other accounts 9', () => {
+    expect(navItemsForRole(true)).toHaveLength(15)
+    expect(navItemsForRole(false)).toHaveLength(9)
   })
 
-  it('non-admin menu = Beranda + 4 Pasar + Saldo + Webhook + Laporan mingguan', () => {
+  it('non-admin menu = Beranda + 4 Pasar + Saldo + Webhook + Studio strategi + Laporan mingguan', () => {
     expect(navItemsForRole(false).map((i) => i.href)).toEqual([
       '/beranda',
       '/news',
@@ -25,6 +25,7 @@ describe('menu v2', () => {
       '/chart',
       '/balance',
       '/webhook',
+      '/studio',
       '/lab/report',
     ])
   })
@@ -40,6 +41,7 @@ describe('menu v2', () => {
     const bot = clusters[1]
     expect(bot.sections.map((s) => s.mode)).toEqual(['live', 'paper'])
     expect(bot.sections[1].items.map((i) => i.label)).toEqual([
+      'Studio strategi',
       'Uji strategi',
       'Hasil uji',
       'Preset',
@@ -65,6 +67,8 @@ describe('menu v2', () => {
     expect(activeNavItem('/journal')?.label).toBe('Paper berjalan')
     expect(activeNavItem('/koin/ETH')?.label).toBe('Peluang koin')
     expect(activeNavItem('/beranda')?.label).toBe('Beranda')
+    expect(activeNavItem('/studio')?.label).toBe('Studio strategi')
+    expect(activeNavItem('/studio', false)?.label).toBe('Studio strategi')
     expect(isNavItemActive({ href: '/lab', exact: true }, '/lab/presets')).toBe(false)
   })
 
@@ -75,6 +79,7 @@ describe('menu v2', () => {
     expect(hubForPath('/lab/runs/7')).toBe('hasil')
     expect(hubForPath('/journal')).toBe('paper')
     expect(hubForPath('/lab/presets')).toBeNull()
+    expect(hubForPath('/studio')).toBeNull()
   })
 
   it('Laporan is readable by every logged-in account, other Lab pages are not', () => {
@@ -82,5 +87,12 @@ describe('menu v2', () => {
     expect(isReadableByAll('/lab/report/print')).toBe(true)
     expect(isReadableByAll('/lab')).toBe(false)
     expect(isReadableByAll('/lab/reports')).toBe(false)
+  })
+
+  it('Studio strategi sits in the Strategi group (no 4th cluster) and lives outside the admin-only /lab gate', () => {
+    const studio = navItemsForRole(false).find((i) => i.href === '/studio')
+    expect(studio?.access ?? 'all').toBe('all')
+    expect(NAV_CLUSTERS.find((c) => c.id === 'bot-strategi')?.sections.find((s) => s.id === 'strategi')?.items[0].href).toBe('/studio')
+    expect(NAV_CLUSTERS.length).toBeLessThanOrEqual(3)
   })
 })

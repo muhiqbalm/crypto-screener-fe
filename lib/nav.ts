@@ -14,6 +14,7 @@ import {
   PlayCircle,
   Radar,
   Scale,
+  Shapes,
   Trophy,
   Wallet,
   Webhook,
@@ -32,12 +33,12 @@ import { coinOf } from '@/lib/utils/format'
  *   PASAR            Sentimen & berita → Arus besar → Peluang koin → Chart
  *                    (trader funnel order, .agents/rules)
  *   BOT & STRATEGI   Bot live · uang asli [LIVE]: Status bot, Saldo & posisi, Webhook
- *                    Strategi · simulasi & riset [PAPER]: Uji strategi → Hasil uji →
+ *                    Strategi · simulasi & riset [PAPER]: Studio strategi → Uji strategi → Hasil uji →
  *                    Preset → Paper berjalan → Rekam jejak sinyal → Laporan mingguan
  *   USER HUB         (components/shell/UserHub.tsx)
  *
- * Admin sees 14 items, everyone else 8 (Laporan mingguan is readable by all,
- * CEO decision). `access` is a UI hint only: the backend enforces every
+ * Admin sees 15 items, everyone else 9 (Laporan mingguan and Studio strategi are
+ * readable by all, CEO decision / KONTRAK-STUDIO.md). `access` is a UI hint only: the backend enforces every
  * permission.
  */
 
@@ -123,6 +124,9 @@ export const NAV_CLUSTERS: NavCluster[] = [
         label: 'Strategi · simulasi',
         mode: 'paper',
         items: [
+          // Quick TradingView-style tester; every logged-in team member
+          // (KONTRAK-STUDIO.md: same auth as the Lab routes, lab_user).
+          { href: '/studio', label: 'Studio strategi', hint: 'Coba strategi di chart & cari koin bersinyal', icon: Shapes },
           {
             href: '/lab',
             label: 'Uji strategi',
@@ -174,7 +178,7 @@ export function navForRole(isAdmin: boolean): { home: NavItem; clusters: NavClus
   return { home: HOME_ITEM, clusters }
 }
 
-/** Every menu item a role sees, Beranda first (admin 14, others 8). */
+/** Every menu item a role sees, Beranda first (admin 15, others 9). */
 export function navItemsForRole(isAdmin: boolean): NavItem[] {
   const { home, clusters } = navForRole(isAdmin)
   return [home, ...clusters.flatMap((c) => c.sections.flatMap((s) => s.items))]
