@@ -17,7 +17,6 @@ import {
   Shapes,
   Trophy,
   Wallet,
-  Webhook,
   History,
   Table2,
   TrendingUp,
@@ -27,17 +26,21 @@ import { coinOf } from '@/lib/utils/format'
 
 /**
  * Single source of truth for app navigation (sidebar, mobile drawer, hub
- * sub-tabs). Sitemap: docs/riset-2026-11-12/02-audit-ux.md §3.2.
+ * sub-tabs). Menu v3 (CEO, 27 Des 2026): grouped by the question a trader asks,
+ * not by the tool that answers it.
  *
- *   Logo / Beranda
- *   PASAR            Sentimen & berita → Arus besar → Peluang koin → Chart
- *                    (trader funnel order, .agents/rules)
- *   BOT & STRATEGI   Bot live · uang asli [LIVE]: Status bot, Saldo & posisi, Webhook
- *                    Strategi · simulasi & riset [PAPER]: Studio strategi → Uji strategi → Hasil uji →
- *                    Preset → Paper berjalan → Rekam jejak sinyal → Laporan mingguan
- *   USER HUB         (components/shell/UserHub.tsx)
+ *   Hari ini           Hari ini (Beranda) · Status bot
+ *   PASAR              Sentimen & berita → Arus besar → Peluang koin
+ *   CHART & STRATEGI   Chart → Studio strategi → Uji strategi → Hasil uji → Preset
+ *   RAPOR              Paper berjalan · Rekam jejak sinyal · Laporan mingguan
+ *   AKUN               Saldo & posisi [LIVE]
+ *   USER HUB           (components/shell/UserHub.tsx): Akun & koneksi, where the
+ *                      webhook settings live; the alert log (/webhook) is linked there.
  *
- * Admin sees 15 items, everyone else 9 (Laporan mingguan and Studio strategi are
+ * Every item carries `question`: the one question its page answers, printed on
+ * the page as "Halaman ini menjawab: …" (components/shell/PageQuestion.tsx).
+ *
+ * Admin sees 14 items, everyone else 8 (Laporan mingguan and Studio strategi are
  * readable by all, CEO decision / KONTRAK-STUDIO.md). `access` is a UI hint only: the backend enforces every
  * permission.
  */
@@ -49,6 +52,8 @@ export interface NavItem {
   label: string
   /** One-line hint, shown under the label in the mobile drawer and as tooltip. */
   hint?: string
+  /** The question this page answers, shown on the page ("Halaman ini menjawab: …"). */
+  question?: string
   icon: LucideIcon
   /**
    * Extra path prefixes that should mark this item active
@@ -71,20 +76,41 @@ export interface NavSection {
 }
 
 export interface NavCluster {
-  id: 'pasar' | 'bot-strategi'
+  id: 'hari-ini' | 'pasar' | 'strategi' | 'rapor' | 'akun'
+  /** Cluster title; empty for the "Hari ini" group that sits under the home item. */
   label: string
   sections: NavSection[]
 }
 
 export const HOME_ITEM: NavItem = {
   href: '/beranda',
-  label: 'Beranda',
-  hint: 'Ringkasan hari ini: pasar, koin, bot & paper',
+  label: 'Hari ini',
+  hint: 'Ringkasan hari ini: pasar, sinyal, bot & paper',
+  question: 'Ada apa hari ini: pasar, sinyal, bot, dan paper?',
   icon: House,
   exact: true,
 }
 
 export const NAV_CLUSTERS: NavCluster[] = [
+  {
+    id: 'hari-ini',
+    label: '',
+    sections: [
+      {
+        id: 'hari-ini',
+        items: [
+          {
+            href: '/bot',
+            label: 'Status bot',
+            hint: 'Bot live aman? Sinyal vs eksekusi',
+            question: 'Bot live aman? Sinyal sampai dan tereksekusi dengan benar?',
+            icon: Activity,
+            access: 'admin',
+          },
+        ],
+      },
+    ],
+  },
   {
     id: 'pasar',
     label: 'Pasar',
@@ -92,45 +118,59 @@ export const NAV_CLUSTERS: NavCluster[] = [
       {
         id: 'pasar',
         items: [
-          { href: '/news', label: 'Sentimen & berita', hint: 'Takut–serakah & judul berita kripto', icon: Newspaper },
-          { href: '/whales', label: 'Arus besar', hint: 'Whale: trader besar & transaksi besar', icon: Radar },
+          {
+            href: '/news',
+            label: 'Sentimen & berita',
+            hint: 'Takut–serakah & judul berita kripto',
+            question: 'Pasar sedang takut atau serakah, dan ada berita apa?',
+            icon: Newspaper,
+          },
+          {
+            href: '/whales',
+            label: 'Arus besar',
+            hint: 'Whale: trader besar & transaksi besar',
+            question: 'Trader besar sedang beli atau jual apa?',
+            icon: Radar,
+          },
           {
             href: '/koin',
             label: 'Peluang koin',
             hint: 'Koin mana yang layak dilihat, ke arah mana',
+            question: 'Koin mana yang layak dilihat, dan ke arah mana?',
             icon: Compass,
           },
-          { href: '/chart', label: 'Chart', hint: 'Candle live + garis strategi', icon: CandlestickChart },
         ],
       },
     ],
   },
   {
-    id: 'bot-strategi',
-    label: 'Bot & Strategi',
+    id: 'strategi',
+    label: 'Chart & Strategi',
     sections: [
       {
-        id: 'bot-live',
-        label: 'Bot live · uang asli',
-        mode: 'live',
-        items: [
-          { href: '/bot', label: 'Status bot', hint: 'Bot live aman? Sinyal vs eksekusi', icon: Activity, access: 'admin' },
-          { href: '/balance', label: 'Saldo & posisi', hint: 'Saldo & posisi di exchange', icon: Wallet },
-          { href: '/webhook', label: 'Webhook', hint: 'Jalur alert TradingView → bot', icon: Webhook },
-        ],
-      },
-      {
         id: 'strategi',
-        label: 'Strategi · simulasi',
-        mode: 'paper',
         items: [
+          {
+            href: '/chart',
+            label: 'Chart',
+            hint: 'Candle live, gambar garis & indikator',
+            question: 'Harga koin ini sedang di mana? Gambar garis dan pasang indikator.',
+            icon: CandlestickChart,
+          },
           // Quick TradingView-style tester; every logged-in team member
           // (KONTRAK-STUDIO.md: same auth as the Lab routes, lab_user).
-          { href: '/studio', label: 'Studio strategi', hint: 'Coba strategi di chart & cari koin bersinyal', icon: Shapes },
+          {
+            href: '/studio',
+            label: 'Studio strategi',
+            hint: 'Coba strategi di chart & cari koin bersinyal',
+            question: 'Strategi ini memberi sinyal di koin mana, dan hasilnya bagaimana?',
+            icon: Shapes,
+          },
           {
             href: '/lab',
             label: 'Uji strategi',
             hint: 'Uji ide di satu atau banyak koin',
+            question: 'Kalau strategi ini dipakai di masa lalu, untung atau rugi?',
             icon: FlaskConical,
             exact: true,
             activePrefixes: ['/lab/scan'],
@@ -140,23 +180,76 @@ export const NAV_CLUSTERS: NavCluster[] = [
             href: '/lab/hasil',
             label: 'Hasil uji',
             hint: 'Riwayat, peringkat & perbandingan uji',
+            question: 'Dari semua uji, mana yang paling bagus?',
             icon: ClipboardList,
             activePrefixes: ['/lab/leaderboard', '/lab/compare', '/lab/runs', '/lab/universal'],
             access: 'admin',
           },
-          { href: '/lab/presets', label: 'Preset', hint: 'Setting tersimpan per koin × timeframe', icon: Bookmark, access: 'admin' },
+          {
+            href: '/lab/presets',
+            label: 'Preset',
+            hint: 'Setting tersimpan per koin × timeframe',
+            question: 'Setting strategi mana yang kita simpan untuk tiap koin?',
+            icon: Bookmark,
+            access: 'admin',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'rapor',
+    label: 'Rapor',
+    sections: [
+      {
+        id: 'rapor',
+        items: [
           {
             href: '/lab/arena',
             label: 'Paper berjalan',
             hint: 'Semua preset simulasi & jurnal',
+            question: 'Kalau dijalankan sekarang tanpa uang asli, untung atau rugi?',
             icon: PlayCircle,
             activePrefixes: ['/journal'],
             access: 'admin',
           },
-          { href: '/lab/signals', label: 'Rekam jejak sinyal', hint: 'Sinyal mana yang terbukti', icon: ListChecks, access: 'admin' },
+          {
+            href: '/lab/signals',
+            label: 'Rekam jejak sinyal',
+            hint: 'Sinyal mana yang terbukti',
+            question: 'Sinyal mana yang terbukti benar setelah harganya berjalan?',
+            icon: ListChecks,
+            access: 'admin',
+          },
           // Readable by every logged-in account (CEO decision K1), so it is in
           // everyone's menu; actions inside stay admin-only in the backend.
-          { href: '/lab/report', label: 'Laporan mingguan', hint: 'Ringkasan minggu: paper, sinyal, bot', icon: FileText },
+          {
+            href: '/lab/report',
+            label: 'Laporan mingguan',
+            hint: 'Ringkasan minggu: paper, sinyal, bot',
+            question: 'Minggu ini bagaimana hasil paper, sinyal, dan bot?',
+            icon: FileText,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'akun',
+    label: 'Akun',
+    sections: [
+      {
+        id: 'uang-asli',
+        label: 'Uang asli',
+        mode: 'live',
+        items: [
+          {
+            href: '/balance',
+            label: 'Saldo & posisi',
+            hint: 'Saldo & posisi di exchange',
+            question: 'Berapa saldo dan posisi yang sedang terbuka di exchange?',
+            icon: Wallet,
+          },
         ],
       },
     ],
@@ -167,7 +260,7 @@ function visible(item: NavItem, isAdmin: boolean): boolean {
   return (item.access ?? 'all') === 'all' || isAdmin
 }
 
-/** Menu for a role: Beranda + clusters with hidden items and empty groups removed. */
+/** Menu for a role: Hari ini + clusters with hidden items and empty groups removed. */
 export function navForRole(isAdmin: boolean): { home: NavItem; clusters: NavCluster[] } {
   const clusters = NAV_CLUSTERS.map((c) => ({
     ...c,
@@ -178,7 +271,7 @@ export function navForRole(isAdmin: boolean): { home: NavItem; clusters: NavClus
   return { home: HOME_ITEM, clusters }
 }
 
-/** Every menu item a role sees, Beranda first (admin 15, others 9). */
+/** Every menu item a role sees, Hari ini first (admin 14, others 8). */
 export function navItemsForRole(isAdmin: boolean): NavItem[] {
   const { home, clusters } = navForRole(isAdmin)
   return [home, ...clusters.flatMap((c) => c.sections.flatMap((s) => s.items))]

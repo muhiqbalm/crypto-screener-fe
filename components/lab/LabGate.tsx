@@ -51,7 +51,7 @@ export function LabGate({ children }: { children: React.ReactNode }) {
               Coba lagi
             </Button>
             <Button asChild variant="ghost">
-              <Link href="/beranda">Ke Beranda</Link>
+              <Link href="/beranda">Ke halaman Hari ini</Link>
             </Button>
           </div>
         </div>
@@ -69,7 +69,7 @@ export function LabGate({ children }: { children: React.ReactNode }) {
             Akun kamu belum punya akses ke alat Strategi. Laporan mingguan dan Peluang koin tetap bisa kamu baca.
           </p>
           <Button asChild variant="outline">
-            <Link href="/beranda">Kembali ke Beranda</Link>
+            <Link href="/beranda">Kembali ke halaman Hari ini</Link>
           </Button>
         </div>
       </PageContainer>

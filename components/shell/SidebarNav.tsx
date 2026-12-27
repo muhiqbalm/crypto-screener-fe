@@ -49,8 +49,9 @@ function Item({
 }
 
 /**
- * Menu shared by the desktop sidebar and the phone drawer: Beranda, then the
- * Pasar and Bot & Strategi clusters (sub-groups carry a LIVE / PAPER pill).
+ * Menu shared by the desktop sidebar and the phone drawer: Hari ini (+ Status
+ * bot for admins), then Pasar, Chart & Strategi, Rapor and Akun (sub-groups
+ * carry a LIVE / PAPER pill).
  * `showHints` prints each item's one-line hint (drawer: there is no hover on
  * phones). When the admin check failed (network/server), the admin items are
  * hidden and a retry notice explains why, instead of silently dropping them.
@@ -69,12 +70,18 @@ export function SidebarNav({
   showHints?: boolean
 }) {
   const pathname = usePathname()
-  const { home, clusters } = navForRole(isAdmin)
+  const { home, clusters: all } = navForRole(isAdmin)
+  // Clusters without a title ("Hari ini": Status bot) sit right under the home item.
+  const lead = all.filter((c) => !c.label).flatMap((c) => c.sections.flatMap((s) => s.items))
+  const clusters = all.filter((c) => c.label)
 
   return (
     <nav aria-label="Navigasi utama" className="flex flex-col gap-6">
       <div className="flex flex-col gap-0.5">
         <Item item={home} pathname={pathname} showHint={showHints} onNavigate={onNavigate} />
+        {lead.map((item) => (
+          <Item key={item.href} item={item} pathname={pathname} showHint={showHints} onNavigate={onNavigate} />
+        ))}
       </div>
       {clusters.map((cluster) => (
         <div key={cluster.id} className="flex flex-col gap-2">
