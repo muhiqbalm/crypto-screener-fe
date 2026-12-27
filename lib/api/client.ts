@@ -88,7 +88,7 @@ function isMockDataEnabled(): boolean {
  * Same refresh rules as the Lab: one reactive refresh on 401, never on 403.
  */
 function isLabPath(path: string): boolean {
-  return path.startsWith(PATHS.labPrefix) || path === PATHS.screenerTrackRecord
+  return path.startsWith(PATHS.labPrefix) || path.startsWith(PATHS.studioPrefix) || path === PATHS.screenerTrackRecord
 }
 
 // ---------------------------------------------------------------------------
@@ -268,7 +268,15 @@ async function _executeRequest<T>(
   }
 
   if (status === 404) {
-    throw new ApiError('not_found', status)
+    // Keep the JSON body: some routes explain the 404 (e.g. Studio "simbol
+    // tidak dikenal") and apiErrorDetail() reads it from `cause`.
+    let notFoundBody: unknown = undefined
+    try {
+      notFoundBody = await response.json()
+    } catch {
+      // no JSON body
+    }
+    throw new ApiError('not_found', status, notFoundBody)
   }
 
   if (status >= 500 && status < 600) {

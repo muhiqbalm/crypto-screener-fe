@@ -38,6 +38,8 @@ export const PATHS = {
 
   // Strategy Lab (admin only, Bearer JWT)
   labPrefix: '/api/v1/lab/',
+  /** Studio strategi (KONTRAK-STUDIO.md): same Bearer JWT and refresh rules as the Lab. */
+  studioPrefix: '/api/v1/studio/',
   labMe: '/api/v1/lab/me',
   labTemplates: '/api/v1/lab/templates',
   labSymbols: '/api/v1/lab/symbols',
