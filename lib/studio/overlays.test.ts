@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { StudioLine } from '@/lib/api/types/studio'
 import { WIB_SHIFT_S } from '@/lib/chart/candles'
-import { isHistogramLine, isSegmentLine, legendEntries, linePoints, lineRuns, splitOverlays, tradeLevels } from './overlays'
-import { lineColor } from '@/components/studio/chart/StudioChart'
+import { isHistogramLine, isSegmentLine, legendEntries, linePoints, lineRuns, mergeOverlays, runMarkers, splitOverlays, tradeLevels } from './overlays'
+import { lineColor } from '@/components/chart/overlay-series'
 import { runResponse } from './__fixtures__/catalog'
 
 const T = 1_735_000_000
@@ -60,5 +60,38 @@ describe('overlay lines', () => {
       ['TP', 120, 'G'],
     ])
     expect(tradeLevels({ ...t, tp: null }, colors).map((s) => s.label)).toEqual(['Entry', 'SL'])
+  })
+})
+
+describe('strategy run on the market chart', () => {
+  const C = { up: 'G', down: 'R', muted: 'M' }
+  const times = [T, T + 100, T + 200, T + 300]
+
+  it('snaps run markers to the chart candles, keeps their look, and counts the ones outside', () => {
+    const { markers, dropped } = runMarkers(
+      [
+        { t: T + 200, kind: 'exit_tp', price: 1, text: 'TP' },
+        { t: T + 100, kind: 'entry_long', price: 1, text: 'L' },
+        { t: T - 400, kind: 'entry_short', price: 1, text: 'S' },
+        { t: T + 300, kind: 'exit_sl', price: 1, text: 'SL' },
+        { t: T + 9000, kind: 'exit_other', price: 1, text: 'X' },
+      ],
+      times,
+      C,
+    )
+    expect(dropped).toBe(2)
+    expect(markers).toEqual([
+      { time: T + 100, position: 'belowBar', shape: 'arrowUp', color: 'G', text: 'L' },
+      { time: T + 200, position: 'aboveBar', shape: 'circle', color: 'G', text: 'TP' },
+      { time: T + 300, position: 'belowBar', shape: 'square', color: 'R', text: 'SL' },
+    ])
+  })
+
+  it('merges indicator and run overlays, null when neither is there', () => {
+    const a = { lines: [line({ id: 'a' })], boxes: [] }
+    const b = { lines: [line({ id: 'b' })], boxes: [] }
+    expect(mergeOverlays(null, undefined)).toBeNull()
+    expect(mergeOverlays(a, null)).toBe(a)
+    expect(mergeOverlays(a, b)?.lines.map((l) => l.id)).toEqual(['a', 'b'])
   })
 })

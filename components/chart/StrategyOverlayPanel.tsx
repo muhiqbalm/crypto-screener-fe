@@ -98,7 +98,7 @@ function WatchSelector({ watchId, watches }: { watchId: string | null; watches: 
       onSuccess: () => {
         notify.info('Pantauan dihapus')
         setConfirmOpen(false)
-        router.push('/chart')
+        router.push('/chart?tab=lab')
       },
       onError: () => notify.error('Gagal menghapus pantauan'),
     })
@@ -140,7 +140,7 @@ function WatchSelector({ watchId, watches }: { watchId: string | null; watches: 
             <select
               id="watch-select"
               value={watchId ?? ''}
-              onChange={(e) => router.push(e.target.value ? `/chart?watch=${encodeURIComponent(e.target.value)}` : '/chart')}
+              onChange={(e) => router.push(e.target.value ? `/chart?watch=${encodeURIComponent(e.target.value)}&tab=lab` : '/chart?tab=lab')}
               className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 font-mono text-[14px] shadow-sm"
             >
               <option value="" className="bg-popover">— tanpa simulasi —</option>

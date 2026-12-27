@@ -65,15 +65,16 @@ export function SignalNowCard({ signal, timeframe }: { signal: StudioSignalNow |
   )
 }
 
+/** KPI row of a quick run: hasil (return), PF, win rate, max DD, trades, average R. */
 export function StatsGrid({ result }: { result: StudioRunResponse }) {
   const s = result.stats
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      <StatTile size="sm" label="Trade" value={formatCount(s.trades)} hint={`${formatCount(s.bars)} candle`} />
-      <StatTile size="sm" label="Win rate" value={formatPct(s.win_rate)} />
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <StatTile size="sm" label="Hasil" value={formatPct(s.total_return_pct, { signed: true })} hint="return total" valueClassName={signClass(s.total_return_pct)} />
       <StatTile size="sm" label="Profit factor" value={formatNumber(s.profit_factor)} valueClassName={s.profit_factor !== null && s.profit_factor < 1 ? 'text-bearish' : undefined} />
-      <StatTile size="sm" label="Return" value={formatPct(s.total_return_pct, { signed: true })} valueClassName={signClass(s.total_return_pct)} />
+      <StatTile size="sm" label="Win rate" value={formatPct(s.win_rate)} />
       <StatTile size="sm" label="Max drawdown" value={formatPct(s.max_drawdown_pct)} valueClassName={s.max_drawdown_pct ? 'text-bearish' : undefined} />
+      <StatTile size="sm" label="Trade" value={formatCount(s.trades)} hint={`${formatCount(s.bars)} candle`} />
       <StatTile size="sm" label="Rata-rata R" value={formatR(s.avg_r)} valueClassName={signClass(s.avg_r)} />
     </div>
   )
@@ -168,7 +169,7 @@ export function TradeTable({
   )
 }
 
-/** Quick-backtest results under the chart: warnings, current signal, stats, equity, trades. */
+/** Quick-backtest results under the chart: warnings, KPI row, current signal, trades, equity. */
 export function RunResults({
   result,
   selectedTrade,
@@ -182,8 +183,11 @@ export function RunResults({
   return (
     <div className="space-y-5">
       <WarningsBox warnings={result.warnings} />
-      <SignalNowCard signal={result.signal_now} timeframe={result.timeframe} />
       <StatsGrid result={result} />
+      <SignalNowCard signal={result.signal_now} timeframe={result.timeframe} />
+      <Panel title="Daftar trade" icon={ListOrdered} description={`${formatCount(result.trades.length)} trade · klik baris untuk melompat ke candle-nya di chart`}>
+        <TradeTable trades={result.trades} timeframe={result.timeframe} selected={selectedTrade} onSelect={onSelectTrade} />
+      </Panel>
       <Panel
         title="Kurva modal"
         icon={TrendingUp}
@@ -194,9 +198,6 @@ export function RunResults({
         ) : (
           <EmptyState icon={<Activity aria-hidden="true" />} title="Kurva belum ada" description="Belum ada trade, jadi modal tidak berubah." />
         )}
-      </Panel>
-      <Panel title="Daftar trade" icon={ListOrdered} description={`${formatCount(result.trades.length)} trade · klik baris untuk melihatnya di chart`}>
-        <TradeTable trades={result.trades} timeframe={result.timeframe} selected={selectedTrade} onSelect={onSelectTrade} />
       </Panel>
     </div>
   )

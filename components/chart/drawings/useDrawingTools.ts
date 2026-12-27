@@ -16,8 +16,7 @@ function isTypingTarget(el: EventTarget | null): boolean {
 type Drag = { id: string; start: Pt; original: Drawing; handle: number | null }
 
 /**
- * TradingView-style drawing interaction for one lightweight-charts chart, shared
- * by Pasar → Chart and the Studio chart (one implementation):
+ * TradingView-style drawing interaction for one lightweight-charts chart (/chart):
  *
  *   - click-click placement snapped to candle times (our own click detection:
  *     the chart swallows a quick second click as a double click);

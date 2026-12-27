@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { axisPrice, change24h, chartTickLabel, chartTimeLabel, pctChange, previousClose, toChartTime, type Candle } from './candles'
-import { chartSearch, DEFAULT_TF, parseSymbol, parseTf, tfLong, TF_SECONDS } from './params'
+import { chartSearch, DEFAULT_TF, parseChartTab, parseSymbol, parseTf, tfLong, TF_SECONDS } from './params'
 
 describe('chart URL params', () => {
   it('defaults to the team timeframe and accepts ?tf= in any case', () => {
@@ -25,6 +25,18 @@ describe('chart URL params', () => {
     expect(chartSearch('symbol=ETHUSDT&watch=7', { tf: '1h' })).toBe('?symbol=ETHUSDT&watch=7&tf=1h')
     expect(chartSearch('run=3&tf=4h', { tf: null })).toBe('?run=3')
     expect(chartSearch('', { tf: null })).toBe('')
+  })
+
+  it('opens the Indikator tab by default; Lab only for admins (and by default on a Lab simulation link)', () => {
+    expect(parseChartTab(null, { isAdmin: false })).toBe('indikator')
+    expect(parseChartTab('Strategi', { isAdmin: false })).toBe('strategi')
+    expect(parseChartTab('cari', { isAdmin: false })).toBe('cari')
+    expect(parseChartTab('lab', { isAdmin: false })).toBe('indikator')
+    expect(parseChartTab('lab', { isAdmin: true })).toBe('lab')
+    expect(parseChartTab('junk', { isAdmin: true })).toBe('indikator')
+    expect(parseChartTab(null, { isAdmin: true, simulation: true })).toBe('lab')
+    expect(parseChartTab(null, { isAdmin: false, simulation: true })).toBe('indikator')
+    expect(parseChartTab('strategi', { isAdmin: true, simulation: true })).toBe('strategi')
   })
 })
 

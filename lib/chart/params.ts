@@ -1,5 +1,5 @@
 /**
- * /chart URL state (pure): `?symbol=`, `?tf=`, `?watch=`, `?run=`.
+ * /chart URL state (pure): `?symbol=`, `?tf=`, `?tab=`, `?watch=`, `?run=`.
  * The URL is the source of truth so a chart can be linked and reloaded as-is.
  */
 
@@ -65,4 +65,20 @@ export function chartSearch(current: URLSearchParams | string, patch: Record<str
   }
   const s = p.toString()
   return s ? `?${s}` : ''
+}
+
+/** Side-panel tabs of /chart; `lab` is admin only (the backend enforces it too). */
+export const CHART_TABS = ['indikator', 'strategi', 'cari', 'lab'] as const
+export type ChartTab = (typeof CHART_TABS)[number]
+
+/**
+ * `?tab=` → the open side-panel tab. Default Indikator; a Lab simulation link
+ * (?watch / ?run) opens on Lab for admins. Non-admins never land on Lab.
+ */
+export function parseChartTab(v: string | null | undefined, opts: { isAdmin: boolean; simulation?: boolean }): ChartTab {
+  const t = (v ?? '').trim().toLowerCase()
+  const fallback: ChartTab = opts.isAdmin && opts.simulation ? 'lab' : 'indikator'
+  if (!(CHART_TABS as readonly string[]).includes(t)) return fallback
+  if (t === 'lab' && !opts.isAdmin) return 'indikator'
+  return t as ChartTab
 }

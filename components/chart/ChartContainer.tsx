@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { TrendingUp, TrendingDown, RefreshCw, WifiOff, X, FlaskConical, Star, Shapes } from 'lucide-react'
+import { TrendingUp, TrendingDown, RefreshCw, WifiOff, X, FlaskConical, Star, TriangleAlert, Loader2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -16,12 +16,22 @@ import {
   type KlineSource,
 } from './TradingChart'
 import { StrategyOverlayPanel } from './StrategyOverlayPanel'
-import { IndicatorMenu } from './IndicatorMenu'
+import { IndicatorList, IndicatorMenu } from './IndicatorMenu'
+import { ChartSidePanel } from './ChartSidePanel'
 import { useStoredState } from './useStoredState'
 import { CoinPicker } from '@/components/studio/CoinPicker'
+import { RunResults } from '@/components/studio/RunResults'
+import { ScanTab } from '@/components/studio/ScanTab'
+import { StrategyTab, tfShort } from '@/components/studio/StrategyTab'
+import { useStrategyWorkspace } from '@/components/studio/useStrategyWorkspace'
+import { StatusPill } from '@/components/ui/status-pill'
+import { ErrorState } from '@/components/shell/states'
+import { notify } from '@/lib/utils/toast'
+import { mergeOverlays, runMarkers } from '@/lib/studio/overlays'
+import type { StudioScan, StudioScanRow, StudioTrade } from '@/lib/api/types/studio'
 import { useDebounced } from '@/components/lab/builder/useDebounced'
 import { PaperTradePanel, EMPTY_DRAFT, type PaperDraft } from './PaperTradePanel'
-import { formatPct, formatPrice } from '@/lib/utils/format'
+import { formatCount, formatPct, formatPrice } from '@/lib/utils/format'
 import { CoinAvatar } from '@/components/ui/coin-avatar'
 import { cn } from '@/lib/utils/cn'
 import { api } from '@/lib/api/client'
@@ -55,9 +65,11 @@ import {
   TF_LABEL,
   TF_SECONDS,
   chartSearch,
+  parseChartTab,
   parseSymbol,
   parseTf,
   tfLong,
+  type ChartTab,
 } from '@/lib/chart/params'
 
 // ---------------------------------------------------------------------------
@@ -390,7 +402,74 @@ export function ChartContainer() {
     ? INTERVALS
     : [...INTERVALS, { value: interval, label: interval, long: tfLong(interval) }]
   const overlayLocked = Boolean(overlay)
-  const showSidePanel = isAdmin
+
+  // ── Side panel tab (?tab=) ───────────────────────────────────────────────
+  const tab = parseChartTab(search.get('tab'), { isAdmin, simulation: Boolean(watchId || runId) })
+  const setTab = (t: ChartTab) => setParam({ tab: t })
+
+  // ── Quick strategy run (Strategi / Cari koin tabs; was Studio strategi) ──
+  const catalog = catalogQ.data
+  const ws = useStrategyWorkspace(catalog)
+  const chartBoxRef = useRef<HTMLDivElement>(null)
+  // A run belongs to the coin + timeframe it was run on; elsewhere the chart is a plain market chart.
+  const activeRun = ws.result && ws.lastRun?.symbol === symbol && ws.lastRun.timeframe === interval ? ws.result : null
+  const runOverlay = useMemo(
+    () => (activeRun ? { lines: activeRun.overlays.lines, boxes: activeRun.overlays.boxes } : null),
+    [activeRun],
+  )
+  const chartOverlays = useMemo(
+    () => mergeOverlays(tfSupported ? indicatorOverlays : null, runOverlay),
+    [tfSupported, indicatorOverlays, runOverlay],
+  )
+  const runMarks = useMemo(
+    () =>
+      activeRun
+        ? runMarkers(activeRun.overlays.markers, barTimes, { up: OVERLAY_COLORS.long, down: OVERLAY_COLORS.short, muted: OVERLAY_COLORS.exitFlat })
+        : null,
+    [activeRun, barTimes],
+  )
+  const chartMarkers = useMemo(
+    () => (runMarks && runMarks.markers.length > 0 ? [...markers, ...runMarks.markers].sort((a, b) => a.time - b.time) : markers),
+    [markers, runMarks],
+  )
+  const runStale = Boolean(activeRun && ws.lastRun && ws.lastRun.fp !== ws.fp)
+
+  const onSelectTrade = (t: StudioTrade) => {
+    ws.selectTrade(t)
+    if (barTimes.length > 0 && t.entry_t < barTimes[0]) {
+      notify.info(`Trade ini lebih lama dari ${formatCount(barTimes.length)} candle yang tampil di chart. Detailnya tetap ada di daftar trade.`)
+      return
+    }
+    chartBoxRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }
+
+  const openFromScan = (row: StudioScanRow, scan: StudioScan) => {
+    ws.openFromScan(row, scan)
+    setParam({ symbol: row.symbol, tf: scan.timeframe, tab: 'strategi' })
+    chartBoxRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+
+  const startScan = () => {
+    if (!ws.startScan(interval)) setTab('strategi')
+  }
+
+  const catalogPane = (body: React.ReactNode) =>
+    catalog ? (
+      body
+    ) : catalogQ.isError ? (
+      <ErrorState
+        title={`Katalog strategi gagal dimuat · ${studioErrorMessage(catalogQ.error).title}`}
+        message={studioErrorMessage(catalogQ.error).message}
+        onRetry={() => catalogQ.refetch()}
+        compact
+      />
+    ) : (
+      <div className="space-y-3" aria-busy="true">
+        <span className="sr-only">Memuat katalog strategi…</span>
+        <Skeleton className="h-11 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </div>
+    )
 
   return (
     <div className="flex flex-col gap-4">
@@ -420,7 +499,7 @@ export function ChartContainer() {
         </div>
       )}
 
-      {/* Toolbar (TradingView-style): symbol search, favourite star, timeframe, indicators, Studio */}
+      {/* Toolbar (TradingView-style): symbol search, favourite star, timeframe, indicators */}
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1 sm:w-64 sm:flex-none">
@@ -477,13 +556,6 @@ export function ChartContainer() {
             catalogFailed={catalogQ.isError}
           />
 
-          <Link
-            href={`/studio?symbol=${symbol}${tfSupported ? `&tf=${interval}` : ''}`}
-            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border bg-muted/40 px-4 text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <Shapes className="h-4 w-4" aria-hidden="true" />
-            Uji strategi di Studio
-          </Link>
         </div>
 
         {/* Favourites: the short coin row (star a coin to add it) */}
@@ -501,151 +573,254 @@ export function ChartContainer() {
         </ChipRow>
       </div>
 
-      <div className={cn('grid items-start gap-4', showSidePanel && 'lg:grid-cols-[minmax(0,1fr)_340px]')}>
+      {/* RISET pill + warning: only while a quick strategy run is on the chart. */}
+      {activeRun && (
+        <div role="note" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-3xl border border-warn/40 bg-warn/10 px-5 py-3 text-base">
+          <StatusPill kind="riset" label="RISET · uji cepat" />
+          <p className="flex min-w-0 items-start gap-2">
+            <TriangleAlert className="mt-1 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
+            <span>
+              <span className="font-semibold">Uji cepat, belum divalidasi.</span> Untuk keputusan, uji lagi di Uji strategi.
+            </span>
+          </p>
+        </div>
+      )}
+
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_420px]">
         {/* Chart card */}
-        <Card className="overflow-hidden rounded-3xl">
-          {/* Card header — price + status */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-              <div>
-                <p className="flex items-center gap-2 text-[17px] font-bold">
-                  <CoinAvatar symbol={symbol} size="sm" />
-                  {symbol.replace(/USDT$/, '')}
-                  {source && (
-                    <span
-                      className={cn(
-                        'ml-2 rounded px-1.5 py-0.5 font-mono text-[13px]',
-                        source === 'spot' ? 'bg-warn/15 text-warn' : 'bg-muted text-muted-foreground',
-                      )}
-                    >
-                      {KLINE_SOURCE_LABEL[source]}
-                    </span>
-                  )}
-                </p>
-                <PriceTicker
-                  lastCandle={lastCandle}
-                  vsPrev={vsPrev}
-                  vs24h={vs24h}
-                  tfText={tfLong(interval)}
-                />
-              </div>
-              {lastCandle && (
-                <div className="hidden sm:flex items-center gap-5 text-[15px] text-muted-foreground num">
-                  <span>O <span className="text-foreground">{formatPrice(lastCandle.open)}</span></span>
-                  <span>H <span className="text-bullish">{formatPrice(lastCandle.high)}</span></span>
-                  <span>L <span className="text-bearish">{formatPrice(lastCandle.low)}</span></span>
-                  <span>C <span className="text-foreground">{formatPrice(lastCandle.close)}</span></span>
+        <div ref={chartBoxRef} className="min-w-0 scroll-mt-24 lg:col-start-1 lg:row-start-1">
+          <Card className="overflow-hidden rounded-3xl">
+            {/* Card header — price + status */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+                <div>
+                  <p className="flex items-center gap-2 text-[17px] font-bold">
+                    <CoinAvatar symbol={symbol} size="sm" />
+                    {symbol.replace(/USDT$/, '')}
+                    {source && (
+                      <span
+                        className={cn(
+                          'ml-2 rounded px-1.5 py-0.5 font-mono text-[13px]',
+                          source === 'spot' ? 'bg-warn/15 text-warn' : 'bg-muted text-muted-foreground',
+                        )}
+                      >
+                        {KLINE_SOURCE_LABEL[source]}
+                      </span>
+                    )}
+                  </p>
+                  <PriceTicker
+                    lastCandle={lastCandle}
+                    vsPrev={vsPrev}
+                    vs24h={vs24h}
+                    tfText={tfLong(interval)}
+                  />
                 </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {/* Feed state: "Tersambung" only once a websocket tick has actually arrived.
-                  Not called "Live": LIVE in this app means real money. */}
-              <Badge
-                variant="outline"
-                className={cn(
-                  'gap-1.5 text-[13px] px-2 py-0.5',
-                  wsLive
-                    ? 'border-info/30 bg-info/10 text-info'
-                    : 'text-muted-foreground',
+                {lastCandle && (
+                  <div className="hidden sm:flex items-center gap-5 text-[15px] text-muted-foreground num">
+                    <span>O <span className="text-foreground">{formatPrice(lastCandle.open)}</span></span>
+                    <span>H <span className="text-bullish">{formatPrice(lastCandle.high)}</span></span>
+                    <span>L <span className="text-bearish">{formatPrice(lastCandle.low)}</span></span>
+                    <span>C <span className="text-foreground">{formatPrice(lastCandle.close)}</span></span>
+                  </div>
                 )}
-              >
-                {wsLive
-                  ? <><span className="h-1.5 w-1.5 rounded-full bg-info animate-pulse" aria-hidden="true" />Tersambung</>
-                  : <><WifiOff className="h-3 w-3" aria-hidden="true" />{isLoading ? 'Memuat' : 'Menunggu data'}</>
-                }
-              </Badge>
+              </div>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleReload}
-                disabled={isLoading}
-                className="h-7 gap-1.5 text-[14px] text-muted-foreground hover:text-foreground"
-                aria-label="Muat ulang data chart"
-              >
-                <RefreshCw className={cn('h-3 w-3', isLoading && 'animate-spin')} aria-hidden="true" />
-              </Button>
+              <div className="flex items-center gap-2">
+                {/* Feed state: "Tersambung" only once a websocket tick has actually arrived.
+                    Not called "Live": LIVE in this app means real money. */}
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'gap-1.5 text-[13px] px-2 py-0.5',
+                    wsLive
+                      ? 'border-info/30 bg-info/10 text-info'
+                      : 'text-muted-foreground',
+                  )}
+                >
+                  {wsLive
+                    ? <><span className="h-1.5 w-1.5 rounded-full bg-info animate-pulse" aria-hidden="true" />Tersambung</>
+                    : <><WifiOff className="h-3 w-3" aria-hidden="true" />{isLoading ? 'Memuat' : 'Menunggu data'}</>
+                  }
+                </Badge>
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleReload}
+                  disabled={isLoading}
+                  className="h-7 gap-1.5 text-[14px] text-muted-foreground hover:text-foreground"
+                  aria-label="Muat ulang data chart"
+                >
+                  <RefreshCw className={cn('h-3 w-3', isLoading && 'animate-spin')} aria-hidden="true" />
+                </Button>
+              </div>
             </div>
-          </div>
 
-          {/* Chart area */}
-          <CardContent className="p-0">
-            {/* The chart dominates: most of the screen height on desktop, still roomy on phones. */}
-            <div className="relative h-[560px] w-full sm:h-[640px] lg:h-[calc(100dvh-15rem)] lg:min-h-[640px]">
-              {isLoading && (
-                <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
-                  <div className="flex flex-col items-center gap-3">
-                    <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
-                    <p className="text-sm text-muted-foreground">Memuat chart…</p>
+            {/* Chart area */}
+            <CardContent className="p-0">
+              {/* The chart dominates: most of the screen height on desktop, still roomy on phones. */}
+              <div className="relative h-[560px] w-full sm:h-[640px] lg:h-[calc(100dvh-15rem)] lg:min-h-[640px]">
+                {isLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
+                    <div className="flex flex-col items-center gap-3">
+                      <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" aria-hidden="true" />
+                      <p className="text-sm text-muted-foreground">Memuat chart…</p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {error && (
-                <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
-                  <div className="flex flex-col items-center gap-3 text-center px-6">
-                    <WifiOff className="h-8 w-8 text-muted-foreground/40" aria-hidden="true" />
-                    <p className="text-sm text-muted-foreground">{error}</p>
-                    <Button variant="outline" size="sm" onClick={handleReload}>
-                      Coba lagi
-                    </Button>
+                {error && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-card z-10">
+                    <div className="flex flex-col items-center gap-3 text-center px-6">
+                      <WifiOff className="h-8 w-8 text-muted-foreground/40" aria-hidden="true" />
+                      <p className="text-sm text-muted-foreground">{error}</p>
+                      <Button variant="outline" size="sm" onClick={handleReload}>
+                        Coba lagi
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {!isLoading && !error && klines.length > 0 && source && (
-                <TradingChart
+                {!isLoading && !error && klines.length > 0 && source && (
+                  <TradingChart
+                    symbol={symbol}
+                    interval={interval}
+                    klines={klines}
+                    onTick={handleTick}
+                    source={source}
+                    markers={chartMarkers}
+                    priceLines={priceLines}
+                    indicators={chartOverlays}
+                    focus={activeRun ? ws.focus : null}
+                    indicatorNote={indicatorNote}
+                    drawingsKey={drawingsStorageKey(userId, symbol, interval)}
+                    className="h-full"
+                  />
+                )}
+              </div>
+              <p className="border-t border-border px-4 py-1.5 text-[13px] text-muted-foreground">
+                Waktu di chart: WIB (UTC+7). Gambar garis dan indikator tersimpan di browser ini per akun, per koin dan timeframe.
+                {runMarks && runMarks.dropped > 0 && ` ${formatCount(runMarks.dropped)} tanda uji ada sebelum candle pertama di chart.`}
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <ChartSidePanel
+          tab={tab}
+          onTab={setTab}
+          showLab={isAdmin}
+          className="lg:sticky lg:top-[calc(var(--spacing-topbar)+1rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-var(--spacing-topbar)-2rem)] lg:overflow-y-auto"
+          panes={{
+            indikator: (
+              <IndicatorList
+                blocks={indicatorBlocks(catalogQ.data)}
+                indicators={indicatorList}
+                errors={indicatorErrors}
+                onAdd={(b) => setIndicators((list) => [...list, newIndicator(b)])}
+                onChange={(next) => setIndicators((list) => list.map((x) => (x.key === next.key ? next : x)))}
+                onRemove={(key) => setIndicators((list) => list.filter((x) => x.key !== key))}
+                supported={tfSupported}
+                catalogFailed={catalogQ.isError}
+              />
+            ),
+            strategi: catalogPane(
+              catalog && (
+                <StrategyTab
+                  catalog={catalog}
+                  ws={ws}
                   symbol={symbol}
-                  interval={interval}
-                  klines={klines}
-                  onTick={handleTick}
-                  source={source}
-                  markers={markers}
-                  priceLines={priceLines}
-                  indicators={tfSupported ? indicatorOverlays : null}
-                  indicatorNote={indicatorNote}
-                  drawingsKey={drawingsStorageKey(userId, symbol, interval)}
-                  className="h-full"
+                  timeframe={interval}
+                  onPickTimeframe={pickInterval}
+                  onFindCoins={() => setTab('cari')}
+                  onBackToRun={(sym, tf) => setParam({ symbol: sym, tf })}
                 />
-              )}
-            </div>
-            <p className="border-t border-border px-4 py-1.5 text-[13px] text-muted-foreground">
-              Waktu di chart: WIB (UTC+7). Gambar garis dan indikator tersimpan di browser ini per akun; gambar di koin dan timeframe yang sama juga muncul di Studio.
-            </p>
-          </CardContent>
-        </Card>
+              ),
+            ),
+            cari: catalogPane(
+              catalog && (
+                <ScanTab
+                  universe={ws.universe}
+                  onUniverse={ws.setUniverse}
+                  timeframe={interval}
+                  timeframes={catalog.timeframes}
+                  onTimeframe={pickInterval}
+                  strategyLabel={ws.strategyLabel}
+                  onStart={startScan}
+                  starting={ws.scanStarting}
+                  startError={ws.scanError}
+                  activeScanId={ws.activeScanId}
+                  onPickScan={ws.setActiveScanId}
+                  onOpen={openFromScan}
+                />
+              ),
+            ),
+            lab: isAdmin ? (
+              <StrategyOverlayPanel
+                watchId={watchId}
+                runId={runId}
+                watches={watchesQ}
+                watchState={watchStateQ}
+                run={runQ}
+                runTrades={runTradesQ}
+                lastPrice={lastCandle?.close ?? null}
+                priceSource={source}
+                markersOffscreen={dropped}
+                markerCount={markers.length}
+              >
+                <PaperTradePanel
+                  symbol={symbol}
+                  lastPrice={lastCandle?.close ?? null}
+                  accounts={paperAccountsQ}
+                  account={paperAccount}
+                  onAccountChange={setAccountId}
+                  positions={paperPositions}
+                  positionsLoading={needJournal && openJournalQ.isPending}
+                  draft={draft}
+                  onDraftChange={(d) => setDraftState({ symbol, draft: d })}
+                  watchId={watchId}
+                  watch={watch}
+                  strategyPosition={watchId ? (watchStateQ.data?.position ?? null) : null}
+                />
+              </StrategyOverlayPanel>
+            ) : null,
+          }}
+        />
 
-        {showSidePanel && (
-          <StrategyOverlayPanel
-            watchId={watchId}
-            runId={runId}
-            watches={watchesQ}
-            watchState={watchStateQ}
-            run={runQ}
-            runTrades={runTradesQ}
-            lastPrice={lastCandle?.close ?? null}
-            priceSource={source}
-            markersOffscreen={dropped}
-            markerCount={markers.length}
-          >
-            <PaperTradePanel
-              symbol={symbol}
-              lastPrice={lastCandle?.close ?? null}
-              accounts={paperAccountsQ}
-              account={paperAccount}
-              onAccountChange={setAccountId}
-              positions={paperPositions}
-              positionsLoading={needJournal && openJournalQ.isPending}
-              draft={draft}
-              onDraftChange={(d) => setDraftState({ symbol, draft: d })}
-              watchId={watchId}
-              watch={watch}
-              strategyPosition={watchId ? (watchStateQ.data?.position ?? null) : null}
-            />
-          </StrategyOverlayPanel>
-        )}
+        {/* Quick-run results: only after a run on this coin + timeframe. */}
+        {activeRun ? (
+          <section aria-label="Hasil uji cepat" className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-2" aria-busy={ws.runPending}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="display text-xl font-bold">
+                  Hasil uji cepat · {symbol.replace(/USDT$/, '')} {tfShort(interval)}
+                </h2>
+                <p className="text-sm text-muted-foreground">{ws.strategyName}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {ws.runPending ? (
+                  <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    Menjalankan uji baru…
+                  </span>
+                ) : runStale ? (
+                  <span className="text-sm text-warn">Setting berubah sejak uji terakhir. Klik Jalankan lagi.</span>
+                ) : null}
+                <Button variant="outline" size="sm" className="h-11 gap-1.5 lg:h-9" onClick={ws.clearResult}>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Tutup strategi
+                </Button>
+              </div>
+            </div>
+            <RunResults result={activeRun} selectedTrade={ws.selectedTrade} onSelectTrade={onSelectTrade} />
+          </section>
+        ) : ws.runPending ? (
+          <div className="min-w-0 space-y-3 lg:col-start-1 lg:row-start-2" aria-busy="true" aria-live="polite">
+            <span className="sr-only">Menjalankan uji cepat…</span>
+            <Skeleton className="h-24 w-full rounded-3xl" />
+            <Skeleton className="h-48 w-full rounded-3xl" />
+          </div>
+        ) : null}
       </div>
     </div>
   )
