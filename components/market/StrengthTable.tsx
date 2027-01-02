@@ -135,7 +135,7 @@ export function StrengthTable() {
                 {COLS.map((c) => (
                   <th key={c.key} className={cn(th, c.right ? 'text-right' : 'text-left', c.hide)}
                     aria-sort={sort.key === c.key ? (sort.desc ? 'descending' : 'ascending') : 'none'}>
-                    <button type="button" onClick={() => toggle(c.key)} className="inline-flex min-h-8 items-center gap-1 uppercase hover:text-foreground">
+                    <button type="button" onClick={() => toggle(c.key)} className="inline-flex min-h-8 items-center gap-1 hover:text-foreground">
                       {c.label}
                       {sort.key === c.key && (sort.desc ? <ArrowDown className="h-3 w-3" /> : <ArrowUp className="h-3 w-3" />)}
                     </button>
@@ -146,7 +146,7 @@ export function StrengthTable() {
             </thead>
             <tbody className="divide-y divide-border/50">
               {rows.map((r) => (
-                <tr key={r.symbol} className={cn('transition-colors hover:bg-muted/30', !r.eligible && 'opacity-60')}>
+                <tr key={r.symbol} className={cn('transition-colors hover:bg-muted/30', !r.eligible && 'opacity-85')}>
                   <td className={cn(td, 'num text-sm font-bold text-muted-foreground')}>{r.rank ?? '—'}</td>
                   <td className={td}>
                     <Link href={koinHref(r.symbol)} className="flex items-center gap-3 hover:underline">

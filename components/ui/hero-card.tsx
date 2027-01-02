@@ -1,13 +1,12 @@
 import { cn } from '@/lib/utils/cn'
-import { TONE_VAR, type Tone } from '@/components/ui/tone'
 
 /**
- * Cards v2. Plain `Panel` for normal content; `HeroCard` for the one or two
- * things a page is about: thin gradient border, optional glass and a soft
- * glow behind the key number. Clickable cards lift on hover.
+ * Cards. Plain `Panel` for normal content; `HeroCard` for the one or two
+ * things a page is about: same surface with an accent-tinted border, so the
+ * number itself does the talking. Clickable cards lift on hover.
  *
  *   <BentoGrid>
- *     <HeroCard span={2} glow="bullish" interactive>…</HeroCard>
+ *     <HeroCard span={2} interactive>…</HeroCard>
  *     <Panel>…</Panel>
  *   </BentoGrid>
  */
@@ -51,42 +50,27 @@ export function Panel({ span = 1, rowSpan = 1, interactive, as: Tag = 'section',
   )
 }
 
-/** Hero card: gradient border, optional glass, optional glow (tone) behind the content. */
+/** Hero card: accent-tinted border, slightly more weight than a Panel. */
 export function HeroCard({
   span = 1,
   rowSpan = 1,
   interactive,
-  glass = true,
-  glow,
   as: Tag = 'section',
   className,
   children,
   ...aria
-}: CardBaseProps & {
-  /** Semi-transparent blurred background (hero cards only). Default true. */
-  glass?: boolean
-  /** Soft colour glow in the top-right corner behind the key number. */
-  glow?: Tone
-}) {
+}: CardBaseProps) {
   return (
     <Tag
       {...aria}
       className={cn(
-        'ring-gradient min-w-0 overflow-hidden rounded-3xl p-5 text-card-foreground sm:p-6',
-        glass ? 'glass' : 'bg-card',
+        'relative min-w-0 overflow-hidden rounded-3xl border border-edge bg-card p-5 text-card-foreground sm:p-6',
         SPAN[span],
         ROW_SPAN[rowSpan],
         interactive && 'lift',
         className,
       )}
     >
-      {glow && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 -z-10 h-56 w-56 rounded-full opacity-30 blur-3xl"
-          style={{ background: TONE_VAR[glow] }}
-        />
-      )}
       {children}
     </Tag>
   )

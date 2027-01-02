@@ -45,7 +45,7 @@ export function ChartSidePanel({
             <TabsTrigger
               key={t.value}
               value={t.value}
-              className="h-11 min-w-0 gap-1.5 rounded-full px-2 text-sm font-semibold data-[state=active]:bg-info data-[state=active]:text-background"
+              className="h-11 min-w-0 gap-1.5 rounded-full px-1 text-xs font-semibold min-[400px]:px-2 min-[400px]:text-sm data-[state=active]:pill-on"
             >
               {/* Icons only where the panel is wide (stacked under the chart, or 2xl): at lg/xl the 380–420px panel needs the room for the full labels. */}
               <t.icon className="hidden h-4 w-4 shrink-0 sm:block lg:hidden 2xl:block" aria-hidden="true" />

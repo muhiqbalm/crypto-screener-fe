@@ -62,9 +62,8 @@ export function BestCoinCard({
   screenerTop?: (ScreenerCoin & { track?: string | null }) | null
 }) {
   const c = best?.coin
-  const glow = c ? (c.direction === 'LONG' ? 'bullish' : 'bearish') : 'brand'
   return (
-    <HeroCard span={2} glow={glow} aria-labelledby="best-title" className="flex flex-col gap-5 xl:col-span-3">
+    <HeroCard span={2} aria-labelledby="best-title" className="flex flex-col gap-5 xl:col-span-3">
       <IconTitle
         icon={Target}
         tone="brand"
@@ -127,7 +126,7 @@ export function BestCoinCard({
               <p className="eyebrow">
                 <Term k="rr" />
               </p>
-              <p className="num display text-glow whitespace-nowrap text-2xl font-extrabold text-brand">
+              <p className="num display whitespace-nowrap text-2xl font-extrabold text-brand">
                 {c.rr === null ? '—' : <CountUp value={c.rr} format={(n) => formatRR(n)} />}
               </p>
             </div>

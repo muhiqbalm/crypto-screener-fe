@@ -8,6 +8,7 @@
  */
 import type { StudioBox, StudioLine, StudioMarker, StudioTrade } from '@/lib/api/types/studio'
 import type { OverlayMarker } from '@/lib/lab/overlay'
+import { getChartTheme, type ChartTheme } from '@/lib/chart-theme'
 import { toChartTime } from '@/lib/chart/candles'
 import { timeToLogical } from '@/lib/chart/drawings/anchor'
 
@@ -54,22 +55,17 @@ export function isSegmentLine(line: StudioLine): boolean {
   return pts.length === 2 && line.points.length === 2 && pts[0].v === pts[1].v
 }
 
-export const SEGMENT_COLORS = {
-  bos: '#94a3b8',
-  choch: '#a78bfa',
-  sweep: '#f59e0b',
-  other: '#38bdf8',
-} as const
-
-function segmentColor(label: string): { color: string; dashed: boolean } {
+/** Structure levels: BOS grey, CHOCH violet, sweep amber (dashed), anything else blue. */
+function segmentColor(label: string, theme: ChartTheme): { color: string; dashed: boolean } {
+  const [amber, violet, , blue] = theme.lines
   const l = label.toLowerCase()
-  if (l.includes('choch')) return { color: SEGMENT_COLORS.choch, dashed: false }
-  if (l.includes('bos')) return { color: SEGMENT_COLORS.bos, dashed: false }
-  if (l.includes('sweep')) return { color: SEGMENT_COLORS.sweep, dashed: true }
-  return { color: SEGMENT_COLORS.other, dashed: false }
+  if (l.includes('choch')) return { color: violet, dashed: false }
+  if (l.includes('bos')) return { color: theme.flat, dashed: false }
+  if (l.includes('sweep')) return { color: amber, dashed: true }
+  return { color: blue, dashed: false }
 }
 
-export function splitOverlays(lines: StudioLine[]): { priceLines: StudioLine[]; segments: Segment[]; lowerGroups: LowerGroup[] } {
+export function splitOverlays(lines: StudioLine[], theme: ChartTheme = getChartTheme(true)): { priceLines: StudioLine[]; segments: Segment[]; lowerGroups: LowerGroup[] } {
   const priceLines: StudioLine[] = []
   const segments: Segment[] = []
   const groups = new Map<string, StudioLine[]>()
@@ -79,7 +75,7 @@ export function splitOverlays(lines: StudioLine[]): { priceLines: StudioLine[]; 
       groups.set(key, [...(groups.get(key) ?? []), line])
     } else if (isSegmentLine(line)) {
       const [a, b] = [...line.points].sort((x, y) => x.t - y.t)
-      segments.push({ id: line.id, label: line.label, t1: a.t, t2: b.t, price: a.v as number, ...segmentColor(line.label) })
+      segments.push({ id: line.id, label: line.label, t1: a.t, t2: b.t, price: a.v as number, ...segmentColor(line.label, theme) })
     } else {
       priceLines.push(line)
     }

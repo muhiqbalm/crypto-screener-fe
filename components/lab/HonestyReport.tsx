@@ -109,9 +109,9 @@ export function ChecksList({ checks }: { checks: LabCheck[] }) {
         <thead className="border-b border-border bg-muted/30">
           <tr>
             <th className="w-10 px-3 py-2"><span className="sr-only">Status</span></th>
-            <th className="px-3 py-2 text-left text-2xs font-medium uppercase tracking-wide text-muted-foreground">Syarat</th>
-            <th className="px-3 py-2 text-right text-2xs font-medium uppercase tracking-wide text-muted-foreground">Nilai</th>
-            <th className="hidden px-3 py-2 text-right text-2xs font-medium uppercase tracking-wide text-muted-foreground sm:table-cell">Batas</th>
+            <th className="px-3 py-2 text-left text-2xs font-medium text-muted-foreground">Syarat</th>
+            <th className="px-3 py-2 text-right text-2xs font-medium text-muted-foreground">Nilai</th>
+            <th className="hidden px-3 py-2 text-right text-2xs font-medium text-muted-foreground sm:table-cell">Batas</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border/50">

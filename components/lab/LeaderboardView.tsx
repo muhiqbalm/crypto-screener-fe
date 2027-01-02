@@ -213,7 +213,7 @@ export function LeaderboardView() {
       {boardQ.data && rows.length > 0 && (
         <BentoGrid>
           {top ? (
-            <HeroCard span={2} glow="bullish" className="sm:p-8" aria-labelledby="board-top">
+            <HeroCard span={2} className="sm:p-8" aria-labelledby="board-top">
               <p className="kicker">Peringkat #1 · {SORT_LABEL[sort]} tertinggi di data baru</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <CoinAvatar symbol={top.symbol} size="lg" />

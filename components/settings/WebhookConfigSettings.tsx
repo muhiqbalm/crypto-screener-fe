@@ -177,7 +177,7 @@ export function WebhookConfigSettings() {
 
       <CardContent className="space-y-4">
         <div className="space-y-1.5">
-          <p className="text-[14px] font-medium uppercase tracking-wide text-muted-foreground">Alamat webhook (URL)</p>
+          <p className="text-[14px] font-medium text-muted-foreground">Alamat webhook (URL)</p>
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1 break-all rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-[14px] select-all">{WEBHOOK_URL}</div>
             <Button variant="outline" size="icon" onClick={() => copyToClipboard(WEBHOOK_URL, 'Alamat webhook')} className="shrink-0" aria-label="Salin alamat webhook">
@@ -188,7 +188,7 @@ export function WebhookConfigSettings() {
 
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[14px] font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="text-[14px] font-medium text-muted-foreground">
               <Term k="webhook_passphrase" />
             </p>
             <button

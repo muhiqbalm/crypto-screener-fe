@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge'
 export function SideBadge({ side }: { side: string }) {
   const isLong = side.toLowerCase() === 'long' || side.toLowerCase() === 'buy'
   return (
-    <Badge variant={isLong ? 'bullish' : 'bearish'} size="sm" className="uppercase tracking-wide">
+    <Badge variant={isLong ? 'bullish' : 'bearish'} size="sm">
       {isLong ? 'Long' : 'Short'}
     </Badge>
   )

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { createChart, ColorType, type Time } from 'lightweight-charts'
 import { useTheme } from 'next-themes'
+import { withAlpha } from '@/components/chart/primitives'
 import { getChartTheme } from '@/lib/chart-theme'
 import { chartTickLabel, chartTimeLabel, toChartTime } from '@/lib/chart/candles'
 import type { StudioPoint } from '@/lib/api/types/studio'
@@ -53,8 +54,8 @@ export function StudioEquityChart({ points, daily }: { points: StudioPoint[]; da
     const lastV = data.length > 0 ? data[data.length - 1].value : 100
     const series = chart.addAreaSeries({
       lineColor: lastV >= 100 ? theme.up : theme.down,
-      topColor: lastV >= 100 ? 'rgba(34,197,94,0.18)' : 'rgba(239,68,68,0.18)',
-      bottomColor: 'rgba(0,0,0,0)',
+      topColor: withAlpha(lastV >= 100 ? theme.up : theme.down, 0.18),
+      bottomColor: withAlpha(lastV >= 100 ? theme.up : theme.down, 0),
       lineWidth: 2,
       priceLineVisible: false,
       lastValueVisible: true,

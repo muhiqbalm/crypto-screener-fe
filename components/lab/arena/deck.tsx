@@ -6,14 +6,14 @@ import { CoinAvatar as UiCoinAvatar } from '@/components/ui/coin-avatar'
 import { CountUp as UiCountUp } from '@/components/ui/count-up'
 import { ProgressBar } from '@/components/ui/progress-bar'
 import { Sparkline } from '@/components/ui/sparkline'
-import { TONE_VAR, signTone, type Tone } from '@/components/ui/tone'
+import { signTone, type Tone } from '@/components/ui/tone'
 import { cn } from '@/lib/utils/cn'
 
 /**
  * "Deck" building blocks for the W3b pages (Preset, Paper berjalan, Jurnal, Rekam jejak,
  * Laporan), in the style of docs/bmtm-briefing.html (06-desain-v2.md §2–§4b). Thin layer
  * over the shared ui-v2 primitives (tone, CountUp, Sparkline, ProgressBar, CoinAvatar and the
- * ring-gradient / glass / lift utilities) plus the few pieces those do not cover: a card with
+ * lift utility) plus the few pieces those do not cover: a card with
  * an icon header that can be one big button, big numbers, a ring, a rate bar, rank badges.
  */
 
@@ -30,9 +30,9 @@ const TEXT: Record<Tone, string> = {
   muted: 'text-muted-foreground',
 }
 const FILL: Record<Tone, string> = {
-  bullish: 'bg-bullish',
-  bearish: 'bg-bearish',
-  warn: 'bg-warn',
+  bullish: 'bg-bullish-fill',
+  bearish: 'bg-bearish-fill',
+  warn: 'bg-warn-fill',
   info: 'bg-info',
   lab: 'bg-lab',
   brand: 'bg-brand',
@@ -48,9 +48,9 @@ const TINT: Record<Tone, string> = {
   muted: 'border-border bg-muted/60 text-muted-foreground',
 }
 const STROKE: Record<Tone, string> = {
-  bullish: 'stroke-bullish',
-  bearish: 'stroke-bearish',
-  warn: 'stroke-warn',
+  bullish: 'stroke-bullish-fill',
+  bearish: 'stroke-bearish-fill',
+  warn: 'stroke-warn-fill',
   info: 'stroke-info',
   lab: 'stroke-lab',
   brand: 'stroke-brand',
@@ -68,7 +68,7 @@ export interface DeckCardProps {
   title?: React.ReactNode
   /** Right side of the header (a pill, a link). */
   action?: React.ReactNode
-  /** Gradient border + soft glow: one per page for the key message. */
+  /** Accent-tinted border: one per page for the key message. */
   hero?: boolean
   /** Whole card clickable (lifts on hover). */
   onClick?: () => void
@@ -105,15 +105,16 @@ export function DeckCard({
   // small laptop) the icon moves above the title, so no word is broken in half beside it.
   const head = (Icon || title || eyebrow || action) && (
     <div className="@container mb-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col items-start gap-2 @[11rem]:flex-row @[11rem]:items-center @[11rem]:gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        {/* basis-40: a wide action ("Lihat tab Paper") moves below the title instead of squeezing it. */}
+        <div className={cn('flex min-w-0 flex-1 flex-col items-start gap-2 @[11rem]:flex-row @[11rem]:items-center @[11rem]:gap-3', title ? 'basis-40' : 'basis-0')}>
           {Icon && (
             <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border sm:h-10 sm:w-10', TINT[iconTone])}>
               <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
           )}
           <div className="min-w-0">
-            {eyebrow && <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{eyebrow}</div>}
+            {eyebrow && <div className="text-xs font-medium text-muted-foreground">{eyebrow}</div>}
             {title && <h3 className="text-base font-semibold leading-snug tracking-tight [overflow-wrap:anywhere] sm:text-[17px]">{title}</h3>}
           </div>
         </div>
@@ -123,21 +124,13 @@ export function DeckCard({
   )
   const inner = (
     <div className={cn('relative h-full', fill && 'flex flex-col')}>
-      {hero && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 -z-10 h-56 w-56 rounded-full opacity-30 blur-3xl print:hidden"
-          style={{ background: TONE_VAR[iconTone === 'muted' ? 'brand' : iconTone] }}
-        />
-      )}
       {head}
       {children}
     </div>
   )
   const frame = cn(
-    'group relative block h-full w-full min-w-0 rounded-3xl p-5 text-left text-card-foreground break-inside-avoid print:shadow-none sm:p-6',
-    // print: the gradient mask and backdrop blur do not survive the print pipeline → plain card
-    hero ? 'ring-gradient glass overflow-hidden print:border print:bg-card print:[backdrop-filter:none] print:[-webkit-backdrop-filter:none] print:before:hidden' : 'border bg-card',
+    'group relative block h-full w-full min-w-0 rounded-3xl border bg-card p-5 text-left text-card-foreground break-inside-avoid print:shadow-none sm:p-6',
+    hero && 'overflow-hidden border-edge',
     outline && !hero && { bullish: 'border-bullish/50', bearish: 'border-bearish/50', warn: 'border-warn/60', info: 'border-info/50', lab: 'border-lab/50', brand: 'border-brand/50', muted: '' }[outline],
     highlighted && 'ring-2 ring-brand/70 ring-offset-2 ring-offset-background',
     onClick && 'lift cursor-pointer hover:border-brand/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -197,7 +190,7 @@ const VALUE_SIZE = {
   xl: 'text-[40px] leading-none sm:text-[56px]',
 } as const
 
-/** Uppercase label → big number → one hint line. */
+/** Small label → big number → one hint line. */
 export function BigNumber({
   label,
   value,
@@ -216,8 +209,9 @@ export function BigNumber({
   return (
     <div className={cn('min-w-0', className)}>
       {/* Label and hint wrap, they are never cut with "…" (audit 2026-11-13 P2). */}
-      <div className="break-words text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{label}</div>
-      <div className={cn('font-display mt-1.5 truncate font-bold tabular-nums tracking-tight', VALUE_SIZE[size], tone && TEXT[tone])}>{value}</div>
+      <div className="break-words text-xs font-medium text-muted-foreground">{label}</div>
+      {/* Never cut a number ("−3.4…"): in a card that is too narrow it wraps. */}
+      <div className={cn('font-display mt-1.5 font-bold tabular-nums tracking-tight [overflow-wrap:anywhere]', VALUE_SIZE[size], tone && TEXT[tone])}>{value}</div>
       {hint && <div className="mt-1 break-words text-[13px] text-muted-foreground">{hint}</div>}
     </div>
   )
@@ -289,13 +283,13 @@ export function Pill({ tone = 'muted', icon: Icon, children, className }: { tone
   )
 }
 
-/** Rank circle for leaderboards; #1 gets the accent gradient. */
+/** Rank circle for leaderboards; #1 gets the solid accent. */
 export function RankBadge({ rank }: { rank: number }) {
   return (
     <span
       className={cn(
         'font-display inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-bold tabular-nums',
-        rank === 1 ? 'bg-gradient-to-br from-info to-lab text-background' : rank <= 3 ? 'border border-info/40 bg-info/12 text-info' : 'border bg-muted/60 text-muted-foreground',
+        rank === 1 ? 'bg-brand text-brand-foreground' : rank <= 3 ? 'border border-info/40 bg-info/12 text-info' : 'border bg-muted/60 text-muted-foreground',
       )}
       aria-label={`Peringkat ${rank}`}
     >

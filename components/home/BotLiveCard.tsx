@@ -9,7 +9,6 @@ import { Donut } from '@/components/ui/donut'
 import { LiveDot } from '@/components/ui/live-dot'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ErrorState } from '@/components/shell/states'
-import type { Tone } from '@/components/ui/tone'
 
 export interface BotVerdictView {
   tone: Extract<StatusKind, 'sehat' | 'perlu_dicek' | 'bermasalah' | 'menunggu'>
@@ -23,13 +22,6 @@ export interface WebhookView {
   /** "Webhook kamu" (own account) or "Webhook bot ETH" (bot status). */
   label: string
   state: 'aktif' | 'tidak_aktif'
-}
-
-const GLOW: Record<BotVerdictView['tone'], Tone> = {
-  sehat: 'bullish',
-  perlu_dicek: 'warn',
-  bermasalah: 'bearish',
-  menunggu: 'muted',
 }
 
 function LinkRow({ href, children }: { href: string; children: React.ReactNode }) {
@@ -70,9 +62,8 @@ export function BotLiveCard({
   webhookLoading?: boolean
   webhookError?: boolean
 }) {
-  const glow = admin ? (verdict ? GLOW[verdict.tone] : 'muted') : webhooks[0]?.state === 'aktif' ? 'bullish' : 'muted'
   return (
-    <HeroCard glow={glow} aria-labelledby="bot-live-title" className="flex flex-col gap-5 xl:col-span-2">
+    <HeroCard aria-labelledby="bot-live-title" className="flex flex-col gap-5 xl:col-span-2">
       <IconTitle
         icon={Bot}
         tone="brand"

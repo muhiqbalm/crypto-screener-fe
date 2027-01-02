@@ -46,9 +46,9 @@ export const LIVECHECK_RANGES = [
 ]
 
 const CELL_BG: Record<Tone, string> = {
-  bullish: 'bg-bullish/70',
-  bearish: 'bg-bearish/80',
-  warn: 'bg-warn/80',
+  bullish: 'bg-bullish-fill',
+  bearish: 'bg-bearish-fill',
+  warn: 'bg-warn-fill',
   info: 'bg-info/70',
   muted: 'bg-muted-foreground/30',
 }
@@ -153,7 +153,7 @@ function Filters({ r, value, onChange }: { r: LiveCheckReport; value: StatusFilt
       {items.map((it) => (
         <Chip key={it.v} active={value === it.v} onClick={() => onChange(it.v)} className="h-9 px-4 text-[14px]">
           {it.label}
-          <span className="num text-[13px] opacity-70">{it.n}</span>
+          <span className="num text-[13px] font-normal">{it.n}</span>
         </Chip>
       ))}
     </div>

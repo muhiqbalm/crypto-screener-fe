@@ -8,9 +8,9 @@ export function ParamDiffTable({ rows, emptyText, live = false }: { rows: { key:
       <table className="w-full min-w-[420px] text-sm">
         <thead className="border-b border-border bg-muted/30">
           <tr>
-            <th className="px-3 py-2 text-left text-2xs font-medium uppercase tracking-wide text-muted-foreground">Parameter</th>
-            <th className="px-3 py-2 text-right text-2xs font-medium uppercase tracking-wide text-muted-foreground">{live ? 'Default (live)' : 'Default'}</th>
-            <th className="px-3 py-2 text-right text-2xs font-medium uppercase tracking-wide text-muted-foreground">Dipakai</th>
+            <th className="px-3 py-2 text-left text-2xs font-medium text-muted-foreground">Parameter</th>
+            <th className="px-3 py-2 text-right text-2xs font-medium text-muted-foreground">{live ? 'Default (live)' : 'Default'}</th>
+            <th className="px-3 py-2 text-right text-2xs font-medium text-muted-foreground">Dipakai</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border/50">

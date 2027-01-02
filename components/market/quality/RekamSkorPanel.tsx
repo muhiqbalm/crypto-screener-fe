@@ -85,7 +85,7 @@ function SimCheck({ sim }: { sim: NonNullable<RekamSkorResponse['simulasi']> }) 
             <li key={g} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3">
               <GradeLetter grade={g} size="sm" />
               <span className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-                <span className={cn('block h-full rounded-full', (s.mean_r ?? 0) >= 0 ? 'bg-lab/70' : 'bg-bearish/70')} style={{ width: `${w}%` }} />
+                <span className={cn('block h-full rounded-full', (s.mean_r ?? 0) >= 0 ? 'bg-lab' : 'bg-bearish-fill')} style={{ width: `${w}%` }} />
               </span>
               <span className="num text-right text-sm">
                 <span className={cn('font-semibold', signClass(s.mean_r))}>{formatR(s.mean_r)}</span>

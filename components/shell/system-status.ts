@@ -24,11 +24,11 @@ const LABEL: Record<SystemState, string> = {
 }
 
 const DOT: Record<SystemState, string> = {
-  mock: 'bg-warn',
+  mock: 'bg-warn-fill',
   pending: 'bg-muted-foreground/50',
-  healthy: 'bg-bullish',
-  degraded: 'bg-warn',
-  offline: 'bg-bearish',
+  healthy: 'bg-bullish-fill',
+  degraded: 'bg-warn-fill',
+  offline: 'bg-bearish-fill',
 }
 
 /** Backend health (GET /api/v1/health every 30 s) in glossary words. */

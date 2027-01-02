@@ -21,7 +21,7 @@ import type { BasketCheckpoint, BasketRow } from '@/lib/api/types/basket'
 function Stat({ label, value, hint, className }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   return (
     <div className="min-w-0 rounded-2xl border bg-card p-3">
-      <div className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[13px] font-medium text-muted-foreground">{label}</div>
       <div className={cn('num mt-1 text-lg font-semibold', className)}>{value}</div>
       {hint && <div className="mt-0.5 text-[13px] text-muted-foreground">{hint}</div>}
     </div>

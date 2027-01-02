@@ -45,7 +45,7 @@ export function Section({
   )
 }
 
-/** Small uppercase label used above fields / stat values. */
+/** Small label used above fields / stat values. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={cn('eyebrow', className)}>

@@ -104,7 +104,7 @@ export function ResponsiveTable<T>({
                   key={c.key}
                   scope="col"
                   className={cn(
-                    'h-11 whitespace-nowrap px-4 text-3xs font-bold uppercase tracking-wider text-muted-foreground',
+                    'h-11 whitespace-nowrap px-4 text-2xs font-medium text-muted-foreground',
                     ALIGN[c.align ?? 'left'],
                     c.headerClassName,
                   )}
@@ -188,7 +188,7 @@ export function ResponsiveTable<T>({
                 <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 min-[400px]:grid-cols-3">
                   {fields.map((c) => (
                     <div key={c.key} className={cn('min-w-0', c.mobileSpan === 'full' && 'col-span-full')}>
-                      <dt className="text-3xs font-bold uppercase tracking-wide text-muted-foreground">{labelOf(c)}</dt>
+                      <dt className="text-2xs font-medium text-muted-foreground">{labelOf(c)}</dt>
                       {/* Right-aligned desktop cells read left-aligned in a card. */}
                       <dd className="mt-1 min-w-0 break-words text-sm [&_.text-right]:text-left [&_.whitespace-nowrap]:whitespace-normal">{c.cell(row)}</dd>
                     </div>

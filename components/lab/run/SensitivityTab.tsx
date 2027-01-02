@@ -21,7 +21,7 @@ export function SensitivityTab({ run, template }: { run: LabRunDetail; template:
           <thead className="border-b border-border bg-muted/30">
             <tr>
               {['Parameter', 'Nilai', 'Ketahanan', 'Status'].map((h, i) => (
-                <th key={h} className={cn('px-3 py-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground', i > 0 ? 'text-right' : 'text-left')}>{h}</th>
+                <th key={h} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i > 0 ? 'text-right' : 'text-left')}>{h}</th>
               ))}
             </tr>
           </thead>

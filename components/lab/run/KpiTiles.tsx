@@ -32,7 +32,7 @@ export function KpiTiles({ run, className }: { run: LabRunDetail; className?: st
   return (
     <Panel className={className} title={oos ? 'Data latih vs data baru' : 'Angka seluruh periode'} icon={Scale} tone="lab">
       <div className="overflow-hidden rounded-2xl border border-border/70">
-        <div className={cn('grid gap-x-3 bg-muted/30 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground', oos ? 'grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]')}>
+        <div className={cn('grid gap-x-3 bg-muted/30 px-4 py-2.5 text-xs font-medium text-muted-foreground', oos ? 'grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)]' : 'grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]')}>
           <span>Angka</span>
           {oos && <span className="text-right">Latih</span>}
           <span className={cn('text-right', oos && 'text-lab')}>{oos ? 'Baru' : 'Nilai'}</span>

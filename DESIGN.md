@@ -4,35 +4,47 @@ Short guide for building pages that look and read like the rest of the app.
 Dark is the default theme; light is `html.light` (next-themes). Users are the
 CEO and a small team of traders, not quants: plain Indonesian, answer first.
 
-## 0. Look v2: like a presentation deck (docs/riset-2026-11-12/06-desain-v2.md)
+## 0. Look v3: calm trading terminal (Jan 2027)
 
-- **Theme:** night navy dark by default (`docs/bmtm-briefing.html`); light
-  stays available in the User Hub. Colours only through tokens:
-  `brand` blue #5b8cff, `bullish` #3ccf7f, `bearish` #ff6464, `warn` #f4ad42,
-  `lab` violet (simulation), `info`, `faint` (meta text).
+Chosen by the CEO after comparing Hyperliquid, Robinhood, Coinbase, Kraken and
+Binance: the navy + violet + glow look felt "dead" and tired the eyes.
+
+- **Two themes, one layout.** Dark is the default: teal-black in the style of
+  Hyperliquid with one mint accent. Light is white cards on light grey with one
+  blue accent. The sun/moon button (`ThemeToggle`) in the top bar switches, and
+  the browser remembers it. Check every change in both.
+- **One accent.** `brand` marks what you can tap or what is chosen, nothing
+  else. Green and red only ever mean direction or result. Simulation (`lab`)
+  and `info` share the accent hue; the word on the pill says which it is.
+- **Flat.** Cards are a surface plus a thin border. No gradient, glow, glass or
+  coloured stripe. The one hero card of a page gets `border-edge`.
 - **Type:** Inter for text, Plus Jakarta Sans (`display` utility, all h1–h3)
   for titles and big numbers; `num` = tabular digits (no mono for numbers).
-  Scale: `text-3xs` 12px (uppercase labels only), `2xs` 13px (smallest body),
-  `xs` 14, `sm` 15, `base` 16, `lg` 18 (card titles), `xl` 20 (sections),
-  `2xl` 24 (answers), `3xl`–`4xl` 30–36 (page titles, KPI), `5xl`–`6xl`
-  48–56 (hero numbers). Never 10–12px for body text.
+  Scale: `text-3xs` 12px (LIVE / PAPER pills only), `2xs` 13px (labels and
+  smallest body), `xs` 14, `sm` 15, `base` 16, `lg` 18 (card titles), `xl` 20
+  (sections), `2xl` 24 (answers), `3xl`–`4xl` 30–36 (page titles, KPI),
+  `5xl`–`6xl` 48–56 (hero numbers). Never 10–12px for body text.
+- **Labels are sentence case** ("Hasil bersih", not "HASIL BERSIH"). Capitals
+  stay for LIVE / PAPER / RISET / ARSIP, LONG / SHORT / NETRAL and tickers.
 - **Space:** page padding 32px (16px on phones), 32px between sections,
   24px card padding, 20–24px grid gaps, table rows ≥ 52px.
-- **Cards:** `rounded-3xl`, thin border, no nested cards; one card = one
-  message, max 3–4 numbers: icon + short title → big number/status → one
-  line → small chart → one "Lihat …" link. Buttons and pills are `rounded-full`.
-- **Bento:** one hero card (`HeroCard`, gradient border `ring-gradient`,
-  `glass`, soft `glow`) spans 2 columns, supporting cards (`Panel`) are smaller.
-  Max 3–4 KPI tiles and max 2 content cards per row on desktop.
+- **Cards:** `rounded-3xl` (16px), no nested cards; one card = one message,
+  max 3–4 numbers: icon + short title → big number/status → one line → small
+  chart → one "Lihat …" link. Buttons and pills are `rounded-full`. A card
+  header whose action does not fit puts it on the next line; words are never
+  broken in half.
+- **Bento:** one `HeroCard` spans 2 columns, supporting cards (`Panel`) are
+  smaller. Max 3–4 KPI tiles and max 2 content cards per row on desktop.
 - **Motion:** `lift` on clickable cards, `CountUp` for hero numbers,
   `LiveDot` pulse for things that are live, pill tab transitions. All of it
   stops under `prefers-reduced-motion`.
 - **Building blocks:** `KpiTile`, `Sparkline`, `ProgressBar`, `Donut`,
   `Gauge` (+ `FNG_GAUGE_ZONES`), `IconTitle`/`IconChip`, `HeroCard`/`Panel`/
-  `BentoGrid`, `CoinAvatar` (stable colour per coin), `ConfidenceDots`
-  (keyakinan 1–3), `LiveDot`, `CountUp`, tone helpers in `components/ui/tone.ts`.
-- **Not allowed:** emoji as section markers, gradients over the whole
-  background, animation that gets in the way of reading, low contrast.
+  `BentoGrid`, `CoinAvatar` (real logo from `public/coins`, coloured initials
+  when there is none), `ConfidenceDots` (keyakinan 1–3), `LiveDot`, `CountUp`,
+  tone helpers in `components/ui/tone.ts`.
+- **Not allowed:** emoji as section markers, a second accent colour,
+  animation that gets in the way of reading, text below 4.5:1 contrast.
 
 ## 1. Text & display rules
 
@@ -46,9 +58,10 @@ CEO and a small team of traders, not quants: plain Indonesian, answer first.
    (real money) or `kind="paper"` (simulation) next to it, its card or the
    page title.
 4. **Colour is never the only signal**, and each colour has one meaning:
-   green/red = direction or result, yellow (`warn`) = look at this,
-   blue (`info`) = information, purple (`lab`) = simulation. No colour for
-   "margin in use" or "fear". Always pair colour with a word or an icon.
+   green/red = direction or result, yellow (`warn`) = look at this, the
+   accent (`brand` / `info` / `lab`) = tap, chosen, information or simulation.
+   No colour for "margin in use" or "fear". Always pair colour with a word or
+   an icon.
 5. **Explanations open on tap** (`<InfoTip>`, `<Term>`). `title=` is only a
    fallback for mouse users, never the only place an explanation lives.
 6. **Errors are Indonesian** with a suggested action and a retry/link
@@ -71,8 +84,8 @@ Menu v3 (single source `lib/nav.ts`), grouped by the question a trader asks:
 logo → **Hari ini** (+ Status bot), **Pasar** (Sentimen & berita → Arus besar →
 Peluang koin), **Chart & Strategi** (Chart → Uji strategi → Hasil uji →
 Preset), **Rapor** (one page, three tabs) and **Akun** (Saldo & posisi, LIVE).
-Settings, theme, system status, notifications and logout live in the **User
-Hub** capsule (top right). Admin sees 11 items, other accounts 7. Every item
+Notifications, the theme button, settings, system status and logout live in
+the **User Hub** capsule (top right). Admin sees 11 items, other accounts 7. Every item
 has a `question`, printed on its page as "Halaman ini menjawab: …".
 
 Two pages are merged hubs. Their tabs live in the query string, so one address
@@ -92,8 +105,9 @@ always opens the same view, and old addresses redirect to the right tab:
    it for non-admins; UI hint only, the backend enforces access). A page that
    belongs to an existing item → `activePrefixes` of that item, or a hub tab.
 3. Sub-pages are **hub tabs** (`HUB_TABS` in `lib/nav.ts`, max 3), rendered
-   with `<HubTabs hub="hasil" label="Sub-menu Hasil uji" />`. Underline tabs
-   on desktop, a full-width segmented control on phones. Query-string views
+   with `<HubTabs hub="hasil" label="Sub-menu Hasil uji" />`. A pill strip
+   on desktop, a full-width segmented control on phones (three tabs drop their
+   icons there so the labels fit 360 px). Query-string views
    (`/koin?view=terkuat`) pass `value`. A second level inside a tab uses
    `size="sm"` (quieter); never go to a third.
 4. Build the page with the layout primitives:
@@ -137,21 +151,34 @@ Only use semantic colours. Don't use raw palette classes like `emerald-400`.
 
 | Token | Use |
 |---|---|
-| `bullish` / `bearish` | market direction, signed PnL, long/short, Lolos/Gagal |
-| `brand` | BMTM identity, active nav, focus ring |
-| `info` | neutral info, links, "running" states |
+| `bullish` / `bearish` | text and icons: market direction, signed PnL, long/short, Lolos/Gagal |
+| `bullish-fill` / `bearish-fill` / `warn-fill` | areas without text: bars, dots, donut and gauge parts, candles |
+| `brand` | the accent: primary button, active nav, chosen tab, focus ring |
+| `info` | links, neutral info, "running" states (accent hue) |
 | `warn` | look at this: stale data, holdout warnings, "Perlu dicek" |
-| `lab` | simulation / paper accents |
-| `background`, `card`, `popover`, `sidebar`, `muted`, `accent`, `border` | surfaces |
+| `lab` | simulation / paper (accent hue) |
+| `edge` | border of the one hero card |
+| `background`, `card`, `popover`, `sidebar`, `muted`, `accent`, `border`, `input` | surfaces and lines |
+
+| | Dark (default) | Light |
+|---|---|---|
+| page / card / raised | `#0b1316` / `#111c20` / `#17252a` | `#f6f6f8` / `#ffffff` / `#ffffff` |
+| accent | mint `#50d2c1` (dark text on it) | blue `#2b55f0` (white text on it) |
+| text / quiet text | `#f1f7f6` / `#a1b3b2` | see `:root.light` |
+
+Text tokens are at least 4.5:1 on `card` and `muted` in both themes. The `-fill`
+tokens are brighter and only need 3:1, so never use them for text.
 
 LIVE uses the inverted foreground pill (not a status colour) so it never
 reads as good/bad. Tint pattern: `border-x/30 bg-x/10 text-x` (or `<Badge variant="x">`).
 
-Type scale: see section 0 (12px minimum, labels only). Utilities: `num`
-(tabular digits, for every number), `display` (heading font), `eyebrow`
-(uppercase label), `kicker` (accent label), `ring-gradient`, `glass`,
-`text-glow`, `lift`, `animate-live-pulse`. Charts get colours from
-`getChartTheme(isDark)` in `lib/chart-theme.ts`.
+Type scale: see section 0. Utilities: `num` (tabular digits, for every number),
+`display` (heading font), `eyebrow` (small label), `kicker` (small accent
+label), `pill-on` (chosen tab or chip), `lift`, `animate-live-pulse`. Charts get
+colours from `getChartTheme(isDark)` in `lib/chart-theme.ts`: candles, grid,
+markers and six indicator lines per theme, checked for colour-blind readers.
+Colours a user picked for their own drawings are stored with the drawing and do
+not change with the theme.
 
 ## 4. Components
 
@@ -162,6 +189,7 @@ Type scale: see section 0 (12px minimum, labels only). Utilities: `num`
 | Card header with icon | `IconTitle`, `IconChip` (`components/ui/icon-title.tsx`) |
 | Big KPI with delta + sparkline | `KpiTile` (`components/ui/kpi.tsx`), or `StatTile` with `delta` / `sparkline` |
 | Small charts | `Sparkline`, `ProgressBar`, `Donut`, `Gauge` (`components/ui/`) |
+| Theme switch (top bar) | `ThemeToggle` (`components/shell/ThemeToggle.tsx`) |
 | Coin identity / keyakinan / live dot | `CoinAvatar`, `ConfidenceDots`, `LiveDot` (`components/ui/`) |
 | Sub-tabs (max 3) | `HubTabs` (`components/shell/HubTabs.tsx`) |
 | The answer first | `AnswerCard` (`components/ui/answer-card.tsx`) |

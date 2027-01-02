@@ -35,7 +35,7 @@ function PnlCell({ value, pct }: { value: number | null; pct?: number | null }) 
   return (
     <div className={`text-right ${colorClass}`}>
       <p className="num text-[15px] font-semibold">{formatUsdSigned(value)}</p>
-      {pct != null && <p className="font-mono text-[13px] tabular-nums opacity-75">{formatPercent(pct)}</p>}
+      {pct != null && <p className="num text-[13px]">{formatPercent(pct)}</p>}
     </div>
   )
 }

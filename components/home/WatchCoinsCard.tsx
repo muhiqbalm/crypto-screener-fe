@@ -27,7 +27,7 @@ function CoinRow({ c }: { c: WatchCoin }) {
             <span className="text-base font-bold">{c.coin}</span>
             <DirectionBadge direction={c.direction} size="xs" />
             {c.fresh && (
-              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-info/15 px-2 text-3xs font-bold uppercase tracking-wide text-info">
+              <span className="inline-flex h-5 items-center gap-1 rounded-full bg-info/15 px-2 text-3xs font-bold text-info">
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 Baru
               </span>

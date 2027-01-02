@@ -367,7 +367,7 @@ export function ScanBuilder({ onCreated }: { onCreated: (id: LabId) => void }) {
             <Button
               onClick={submit}
               disabled={createScan.isPending || combos === 0 || blockedByAck}
-              className="h-14 gap-2.5 rounded-full px-7 text-lg font-bold shadow-[0_10px_32px_-10px] shadow-primary/60 sm:min-w-56 [&_svg]:size-5"
+              className="h-14 gap-2.5 rounded-full px-7 text-lg font-bold sm:min-w-56 [&_svg]:size-5"
             >
               {createScan.isPending ? <Loader2 className="animate-spin" /> : <Radar />}
               Jalankan {mode === 'optimize' ? MODE_COPY.optimize.toLowerCase() : 'uji jujur'}

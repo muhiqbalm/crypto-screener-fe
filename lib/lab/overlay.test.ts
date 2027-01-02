@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { positionLines, snapToBar, tradesToMarkers, unrealisedPct } from './overlay'
+import { getChartTheme } from '@/lib/chart-theme'
+import { overlayColors, positionLines, snapToBar, tradesToMarkers, unrealisedPct } from './overlay'
 
 const H = 3600
 const bars = [0, H, 2 * H, 3 * H].map((x) => 1_700_000_000 - (1_700_000_000 % H) + x)
@@ -33,9 +34,9 @@ describe('tradesToMarkers', () => {
     const shortEntry = markers.find((m) => m.text === 'S')!
     expect(shortEntry.shape).toBe('arrowDown')
     const slExit = markers.find((m) => m.text === 'x sl')!
-    expect(slExit.color).toBe('#ef4444')
+    expect(slExit.color).toBe(getChartTheme(true).down)
     const tpExit = markers.find((m) => m.text === 'x tp')!
-    expect(tpExit.color).toBe('#22c55e')
+    expect(tpExit.color).toBe(getChartTheme(true).up)
     expect(markers.map((m) => m.time)).toEqual([...markers.map((m) => m.time)].sort((a, b) => a - b))
   })
 })
@@ -45,6 +46,12 @@ describe('unrealisedPct / positionLines', () => {
     expect(unrealisedPct('long', 100, 110)).toBeCloseTo(10)
     expect(unrealisedPct('short', 100, 110)).toBeCloseTo(-10)
     expect(unrealisedPct('long', 100, null)).toBeNull()
+  })
+  it('takes the colours of the theme it is drawn on', () => {
+    const light = overlayColors(getChartTheme(false))
+    const [entry, sl] = positionLines('w', { side: 'long', entry_price: 100, sl: 95, tp: null }, '', light)
+    expect([entry.color, sl.color]).toEqual([getChartTheme(false).line, getChartTheme(false).down])
+    expect(light.long).not.toBe(overlayColors(getChartTheme(true)).long)
   })
   it('emits entry/sl/tp lines and skips nulls', () => {
     expect(positionLines('w', { side: 'long', entry_price: 100, sl: 95, tp: null }).map((l) => l.title)).toEqual(['Entry L', 'SL'])

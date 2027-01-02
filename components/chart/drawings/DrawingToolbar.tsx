@@ -61,7 +61,7 @@ function ToolButton({
       {...rest}
       className={cn(
         'grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-[18px] [&_svg]:w-[18px]',
-        active ? 'bg-brand text-brand-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+        active ? 'pill-on' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
         className,
       )}
     >

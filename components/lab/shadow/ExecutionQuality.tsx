@@ -33,7 +33,7 @@ import {
 import { useShadowReport } from '@/lib/queries/shadow'
 import type { ShadowCell, ShadowReport, ShadowSignal } from '@/lib/api/types/shadow'
 
-const th = 'px-3 py-2 text-[13px] font-medium uppercase tracking-wide text-muted-foreground'
+const th = 'px-3 py-2 text-[13px] font-medium text-muted-foreground'
 
 /** Cost bps (+ = paid more): negative is good, so the colour is inverted. */
 function costClass(v: number | null | undefined) {

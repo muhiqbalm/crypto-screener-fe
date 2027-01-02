@@ -61,7 +61,8 @@ export function DirectionBadge({ direction, label, size = 'sm', plain, className
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-bold tracking-wide',
+        'inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-bold',
+        label === undefined && 'tracking-wide',
         !plain && 'rounded-full border',
         size === 'xs' && 'text-3xs [&_svg]:size-3',
         size === 'xs' && !plain && 'h-5 px-2',

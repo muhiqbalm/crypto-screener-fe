@@ -78,8 +78,8 @@ export function EvidenceBar({ pTp, pSl, pBatal, className, showLegend = false }:
     <div className={className}>
       <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-muted" role="img"
         aria-label={`Kasus serupa: TP dulu ${pct(tp)}, SL dulu ${pct(sl)}, ditutup strategi ${pct(bt)}`}>
-        <span className="bg-bullish" style={{ width: pct(tp) }} />
-        <span className="bg-bearish" style={{ width: pct(sl) }} />
+        <span className="bg-bullish-fill" style={{ width: pct(tp) }} />
+        <span className="bg-bearish-fill" style={{ width: pct(sl) }} />
         <span className="bg-muted-foreground/40" style={{ width: pct(bt) }} />
         <span className="bg-muted-foreground/20" style={{ width: pct(rest) }} />
       </div>
@@ -91,8 +91,8 @@ export function EvidenceBar({ pTp, pSl, pBatal, className, showLegend = false }:
 export function EvidenceLegend({ tp, sl, bt, className }: { tp?: string; sl?: string; bt?: string; className?: string }) {
   return (
     <div className={cn('flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted-foreground', className)}>
-      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-bullish" />TP dulu{tp ? ` ${tp}` : ''}</span>
-      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-bearish" />SL dulu{sl ? ` ${sl}` : ''}</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-bullish-fill" />TP dulu{tp ? ` ${tp}` : ''}</span>
+      <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-bearish-fill" />SL dulu{sl ? ` ${sl}` : ''}</span>
       <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-muted-foreground/50" />ditutup strategi{bt ? ` ${bt}` : ''}</span>
     </div>
   )

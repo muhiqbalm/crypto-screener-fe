@@ -17,7 +17,7 @@ import type { CalibStats, OutlookResponse, TrackGroup } from '@/lib/api/types/ou
 // Rows are 52px high (design spec), text 13px.
 const td = 'h-[52px] px-3 py-3 text-right font-mono tabular-nums'
 const tdl = 'h-[52px] px-3 py-3 text-left'
-const thc = 'px-3 py-2.5 text-right text-3xs font-medium uppercase tracking-wide text-muted-foreground'
+const thc = 'px-3 py-2.5 text-right text-2xs font-medium text-muted-foreground'
 
 function StatsRow({ label, s }: { label: React.ReactNode; s: CalibStats | undefined }) {
   if (!s || !s.n_cases) {

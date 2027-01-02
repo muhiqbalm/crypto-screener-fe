@@ -54,7 +54,7 @@ export function BasketLeaderRow({ row, rank, highlighted, onOpen }: { row: Baske
         </div>
         <div className="min-w-0 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Transaksi</span>
+            <span className="text-xs font-medium text-muted-foreground">Transaksi</span>
             <span className="font-display text-lg font-bold tabular-nums">
               {row.progress.n}
               <span className="text-sm font-medium text-muted-foreground">/{row.progress.of}</span>

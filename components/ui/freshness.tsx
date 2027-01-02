@@ -55,10 +55,13 @@ export function Freshness({
 
   if (parts.length === 0) return null
   return (
-    <p className={cn('flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-2xs text-muted-foreground', stale && 'text-warn', className)}>
-      {stale ? <TriangleAlert className="h-3 w-3 shrink-0" aria-hidden="true" /> : <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />}
-      {stale && <span className="font-semibold">Data terlambat ·</span>}
-      <span className="num">{parts.join(' · ')}</span>
+    <p className={cn('flex items-start gap-x-1.5 text-2xs text-muted-foreground', stale && 'text-warn', className)}>
+      {/* h-lh: the icon is centred on the first line, also when the text wraps (phones). */}
+      {stale ? <TriangleAlert className="h-lh w-3 shrink-0" aria-hidden="true" /> : <Clock className="h-lh w-3 shrink-0" aria-hidden="true" />}
+      <span className="min-w-0">
+        {stale && <span className="font-semibold">Data terlambat · </span>}
+        <span className="num">{parts.join(' · ')}</span>
+      </span>
     </p>
   )
 }

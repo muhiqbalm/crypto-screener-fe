@@ -96,8 +96,8 @@ function SplitBar({ left, right, leftLabel, rightLabel }: { left: number; right:
   return (
     <div className="space-y-1.5">
       <div className="flex h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-        <span className="h-full bg-bullish" style={{ width: `${pct}%` }} />
-        <span className="h-full flex-1 bg-bearish" />
+        <span className="h-full bg-bullish-fill" style={{ width: `${pct}%` }} />
+        <span className="h-full flex-1 bg-bearish-fill" />
       </div>
       <div className="flex justify-between text-sm text-muted-foreground">
         <span>
@@ -153,7 +153,7 @@ export function MarketRibbon({ compact, className }: MarketRibbonProps) {
       )}
       <p className="sr-only">{ribbonSentence({ btc, eth, fg, stance, flow })}</p>
       <ul
-        className="relative -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
+        className="relative -mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 xl:grid-cols-4"
         aria-label="Indikator pasar"
       >
         <Tile icon={Activity} tone="brand" term="regime" label="Kondisi pasar" href="/chart?symbol=BTCUSDT" linkLabel="Lihat chart">

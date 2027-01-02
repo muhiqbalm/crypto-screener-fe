@@ -33,7 +33,7 @@ export function FearGreedCard({
   const has = value !== null && value !== undefined && Number.isFinite(value)
   const v = has ? Math.round(clampFng(value as number)) : null
   return (
-    <HeroCard glow={zone ? ZONE_TONE[zone.tone] : 'info'} className={cn('flex flex-col', className)} aria-label="Indeks takut–serakah">
+    <HeroCard className={cn('flex flex-col', className)} aria-label="Indeks takut–serakah">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconChip icon={GaugeIcon} tone="info" />

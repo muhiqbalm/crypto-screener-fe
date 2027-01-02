@@ -214,8 +214,8 @@ export function TradingChart({
   const times = useMemo(() => klines.map((k) => k.time), [klines])
   const ind = useMemo(() => {
     const lines = clipLinesToTimes(indicators?.lines ?? EMPTY_LINES, times)
-    return { ...splitOverlays(lines), boxes: indicators?.boxes ?? EMPTY_BOXES }
-  }, [indicators, times])
+    return { ...splitOverlays(lines, getChartTheme(isDark)), boxes: indicators?.boxes ?? EMPTY_BOXES }
+  }, [indicators, times, isDark])
   const { priceLines: indLines, segments, lowerGroups, boxes } = ind
 
   const tools = useDrawingTools({ storageKey: drawingsKey, getTimes: () => timesRef.current, wrapRef })
@@ -242,9 +242,9 @@ export function TradingChart({
       wickUpColor:      colors.up,
       wickDownColor:    colors.down,
     })
-    const boxesPrim = new BoxesPrimitive({ bull: colors.up, bear: colors.down, zone: '#38bdf8', text: colors.text })
+    const boxesPrim = new BoxesPrimitive({ bull: colors.up, bear: colors.down, zone: colors.lines[3], text: colors.text })
     series.attachPrimitive(boxesPrim)
-    const drawPrim = new DrawingsPrimitive(isDark ? '#18181b' : '#ffffff')
+    const drawPrim = new DrawingsPrimitive(colors.surface)
     series.attachPrimitive(drawPrim)
 
     chartRef.current  = chart
@@ -291,7 +291,7 @@ export function TradingChart({
     if (!chart) return
     const colors = getChartTheme(isDark)
     for (const s of indicatorSeriesRef.current) chart.removeSeries(s)
-    indicatorSeriesRef.current = indLines.flatMap((l, i) => addLineRuns(chart, l, lineColor(l, i, colors.up, colors.down), false))
+    indicatorSeriesRef.current = indLines.flatMap((l, i) => addLineRuns(chart, l, lineColor(l, i, colors), false))
     boxesRef.current?.setData(boxes, segments, timesRef.current)
   }, [indLines, boxes, segments, klines, isDark])
 
@@ -307,10 +307,10 @@ export function TradingChart({
       lowerGroups.flatMap((g) => g.lines.flatMap((l) => l.points.slice(-300).map((p) => p.v))),
     )
     const base = baseChartOptions(colors, { daily: () => dailyRef.current, labelLen: () => labelLenRef.current })
-    main.applyOptions({ localization: base.localization, timeScale: { visible: els.length === 0 } })
+    main.applyOptions({ localization: base.localization, rightPriceScale: base.rightPriceScale, timeScale: { visible: els.length === 0 } })
     const lowers = els.map((el, g) => {
       const lc = createChart(el, { ...base, timeScale: timeScaleOptions(colors, g === els.length - 1) })
-      const ws = fillLowerPane(lc, lowerGroups[g], timesRef.current, colors, (l, i) => lineColor(l, i + g + 1, colors.up, colors.down))
+      const ws = fillLowerPane(lc, lowerGroups[g], timesRef.current, colors, (l, i) => lineColor(l, i + g + 1, colors))
       return { lc, ws }
     })
     lowerWsRef.current = lowers.map((x) => x.ws)
@@ -452,7 +452,7 @@ export function TradingChart({
   }, [connectWs])
 
   const legend = [
-    ...legendEntries(indLines, (i) => lineColor(indLines[i], i, theme.up, theme.down)),
+    ...legendEntries(indLines, (i) => lineColor(indLines[i], i, theme)),
     ...Array.from(new Map(segments.map((sg) => [sg.label, { label: sg.label, color: sg.color }])).values()),
   ]
   const { status, tool } = tools
@@ -487,7 +487,7 @@ export function TradingChart({
               className="h-[110px] w-full sm:h-[130px]"
             />
             <div className="pointer-events-none absolute left-2 top-1.5 flex flex-wrap gap-x-3 text-2xs" aria-hidden="true">
-              {legendEntries(g.lines, (i) => lineColor(g.lines[i], i + gi + 1, theme.up, theme.down)).map((e) => (
+              {legendEntries(g.lines, (i) => lineColor(g.lines[i], i + gi + 1, theme)).map((e) => (
                 <span key={e.label} className="inline-flex items-center gap-1.5 rounded-md bg-background/70 px-1.5 py-0.5 text-muted-foreground">
                   <span className="h-0.5 w-3 rounded" style={{ backgroundColor: e.color }} />
                   {e.label}

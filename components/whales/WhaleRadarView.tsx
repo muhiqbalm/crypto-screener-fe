@@ -57,27 +57,29 @@ function RatioCard({ r }: { r: TopTraderRatio }) {
   const ratio = r.lsRatio ?? (r.shortPct ? r.longPct / r.shortPct : null)
   return (
     <Panel as="article" interactive className="relative flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        {/* The whole card opens the coin page (stretched link). */}
-        <Link
-          href={coinHref(r.symbol)}
-          className="flex items-center gap-3 after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
-        >
-          <CoinAvatar symbol={coin} />
-          <span className="display text-xl font-bold">{coin}</span>
-        </Link>
-        <DirectionBadge direction={leanDirection(r.longPct)} label={lean ? LEAN_LABEL[lean] : '—'} size="sm" />
+      <div className="flex items-center gap-3">
+        <CoinAvatar symbol={coin} />
+        <div className="flex min-w-0 flex-col items-start gap-1">
+          {/* The whole card opens the coin page (stretched link). */}
+          <Link
+            href={coinHref(r.symbol)}
+            className="display text-xl font-bold leading-tight after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring"
+          >
+            {coin}
+          </Link>
+          <DirectionBadge direction={leanDirection(r.longPct)} label={lean ? LEAN_LABEL[lean] : '—'} size="sm" />
+        </div>
       </div>
       <p className="num display text-4xl font-extrabold leading-none">
         <span className="text-bullish">{formatNumber(r.longPct, { digits: 0 })}%</span>
         <span className="ml-2 text-base font-semibold text-muted-foreground">long</span>
       </p>
       <div
-        className="flex h-3 w-full overflow-hidden rounded-full bg-bearish/60"
+        className="flex h-3 w-full overflow-hidden rounded-full bg-bearish-fill"
         role="img"
         aria-label={`${coin}: ${formatNumber(r.longPct, { digits: 1 })}% long, ${formatNumber(r.shortPct, { digits: 1 })}% short`}
       >
-        <div className="h-full rounded-l-full bg-bullish" style={{ width: `${Math.min(100, Math.max(0, r.longPct))}%` }} />
+        <div className="h-full rounded-l-full bg-bullish-fill" style={{ width: `${Math.min(100, Math.max(0, r.longPct))}%` }} />
       </div>
       <p className="num flex items-center justify-between text-2xs text-muted-foreground">
         <span>

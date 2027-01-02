@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils/cn'
 import { coinOf } from '@/lib/utils/format'
+import { coinLogo } from './coin-logos'
 
 /** Stable hue (0–359) per coin, so ETH always gets the same colour. */
 export function coinHue(coin: string): number {
@@ -26,6 +27,16 @@ const SIZE = {
  */
 export function CoinAvatar({ symbol, size = 'md', className }: { symbol: string; size?: keyof typeof SIZE; className?: string }) {
   const coin = coinOf(symbol)
+  const logo = coinLogo(coin)
+  if (logo) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn('inline-block shrink-0 rounded-full bg-muted bg-cover bg-center ring-1 ring-border', SIZE[size], className)}
+        style={{ backgroundImage: `url(${logo})` }}
+      />
+    )
+  }
   const hue = coinHue(coin)
   // The ticker is always written next to the avatar, so the small size (table rows)
   // is a one-letter monogram; four letters at 28px were unreadable.
@@ -36,7 +47,7 @@ export function CoinAvatar({ symbol, size = 'md', className }: { symbol: string;
       className={cn(
         'inline-flex shrink-0 select-none items-center justify-center rounded-full font-display font-extrabold tracking-tight',
         // light text on dark, dark text on light (same hue)
-        'text-[hsl(var(--coin-h)_90%_76%)] [.light_&]:text-[hsl(var(--coin-h)_70%_34%)]',
+        'text-[hsl(var(--coin-h)_90%_76%)] [.light_&]:text-[hsl(var(--coin-h)_70%_29%)]',
         SIZE[size],
         // four letters (DOGE, PEPE) must stay inside the circle
         initials.length > 3 && (size === 'lg' ? 'text-xs tracking-tighter' : 'text-[11px] tracking-tighter'),

@@ -72,7 +72,7 @@ export function BotHero({
       answer={v.sentence}
       className={cn('justify-between', className)}
       status={
-        <span className="inline-flex items-center gap-2 text-3xs font-bold uppercase tracking-[0.14em] text-muted-foreground">
+        <span className="inline-flex items-center gap-2 text-2xs font-medium text-muted-foreground">
           <LiveDot tone={DOT[v.tone]} pulse={v.tone !== 'wait'} label="Status bot live" />
           Bot live aman? · 7 hari
         </span>

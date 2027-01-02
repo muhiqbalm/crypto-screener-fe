@@ -36,7 +36,7 @@ export function TradesTab({ id, enabled }: { id: LabId; enabled: boolean }) {
         <thead className="sticky top-0 border-b border-border bg-card">
           <tr>
             {['Masuk', 'Keluar', 'Arah', 'Harga masuk', 'Harga keluar', 'Hasil', 'Ke modal', 'Alasan keluar'].map((h, i) => (
-              <th key={h} className={cn('h-12 px-4 text-xs font-semibold uppercase tracking-wide text-muted-foreground', i >= 3 && i <= 6 ? 'text-right' : 'text-left')}>{h}</th>
+              <th key={h} className={cn('h-12 px-4 text-xs font-medium text-muted-foreground', i >= 3 && i <= 6 ? 'text-right' : 'text-left')}>{h}</th>
             ))}
           </tr>
         </thead>
@@ -45,7 +45,7 @@ export function TradesTab({ id, enabled }: { id: LabId; enabled: boolean }) {
             <tr key={`${t.entry_time}-${i}`}>
               <td className="num h-[52px] whitespace-nowrap px-4">{formatTime(t.entry_time, { year: true })}</td>
               <td className="num whitespace-nowrap px-4 text-muted-foreground">{formatTime(t.exit_time, { year: true })}</td>
-              <td className={cn('px-4 text-xs font-bold uppercase', t.side.toLowerCase() === 'long' ? 'text-bullish' : 'text-bearish')}>{t.side}</td>
+              <td className={cn('px-4 text-xs font-bold capitalize', t.side.toLowerCase() === 'long' ? 'text-bullish' : 'text-bearish')}>{t.side}</td>
               <td className="num px-4 text-right">{formatPrice(t.entry_price)}</td>
               <td className="num px-4 text-right">{formatPrice(t.exit_price)}</td>
               <td className={cn('num px-4 text-right font-semibold', signClass(t.pnl_pct))}>{formatPct(t.pnl_pct, { digits: 2, signed: true })}</td>
