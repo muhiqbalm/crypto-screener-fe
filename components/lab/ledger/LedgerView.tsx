@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, Clock, Gauge, HelpCircle, History, ListChecks, Radar, X, XCircle } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -39,6 +39,7 @@ import {
   typeLabel,
   type LedgerFilterState,
 } from '@/lib/lab/ledger'
+import { raporHref } from '@/lib/lab/rapor'
 import { HONEST_VERDICT_COPY, searahPasarText, type HonestVerdict } from '@/lib/lab/verdict'
 import { useLedgerMeta, useLedgerSignals, useLedgerSummary } from '@/lib/queries/ledger'
 import type { LedgerFilters, LedgerGroup, LedgerHorizon, LedgerMeta, LedgerSignal, LedgerSource } from '@/lib/api/types/ledger'
@@ -133,7 +134,7 @@ function Filters({
   }, [meta, value.source])
   const set = (patch: Partial<FilterState>) => onChange({ ...value, ...patch })
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       <div className="space-y-1">
         <label htmlFor="lg-source" className="text-2xs font-medium">Sumber</label>
         <select id="lg-source" value={value.source ?? ''} className={selectCls}
@@ -458,7 +459,7 @@ function VerdictCard({ g, h, meta, onPick }: { g: LedgerGroup; h: LedgerHorizon;
 // ── page ───────────────────────────────────────────────────────────────────
 
 /**
- * Rekam jejak sinyal: the answer first (big), then one visual card per signal type; the
+ * Rapor → Sinyal (rekam jejak sinyal): the answer first (big), then one visual card per signal type; the
  * dense tables are folded under "Lihat detail". Filters live in the URL
  * (?source=&type=&symbol=&since=&until=&split=1&h=3d) so other pages can link here
  * pre-filtered. Needs a Suspense boundary (useSearchParams).
@@ -467,14 +468,12 @@ export function LedgerView() {
   const meta = useLedgerMeta()
   const params = useSearchParams()
   const router = useRouter()
-  const pathname = usePathname()
   const { filters: f, horizon } = useMemo(() => filtersFromParams(params), [params])
   const navigate = useCallback(
     (next: FilterState, h: LedgerHorizon) => {
-      const qs = filtersToParams(next, h)
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+      router.replace(raporHref('sinyal', filtersToParams(next, h)), { scroll: false })
     },
-    [router, pathname],
+    [router],
   )
   const setF = (next: FilterState) => navigate(next, horizon)
   const setHorizon = (h: LedgerHorizon) => navigate(f, h)
@@ -501,8 +500,8 @@ export function LedgerView() {
       ) : summary.isError ? (
         <ErrorState error={summary.error} onRetry={() => summary.refetch()} title="Rekam jejak tidak bisa dimuat" />
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          <DeckCard hero fill icon={Radar} iconTone={heroTone} eyebrow={`Dicek setelah ${HORIZON_LABEL[horizon]}${filtered ? ' · filter aktif' : ''}`} className="col-span-2 lg:row-span-2">
+        <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
+          <DeckCard hero fill icon={Radar} iconTone={heroTone} eyebrow={`Dicek setelah ${HORIZON_LABEL[horizon]}${filtered ? ' · filter aktif' : ''}`} className="col-span-2 xl:row-span-2">
             <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
               {answer.proven.length
                 ? `${answer.proven.length} jenis sinyal terbukti benar arahnya, juga dibanding BTC.`
@@ -518,7 +517,7 @@ export function LedgerView() {
                   </Pill>
                 ))}
                 {answer.market.slice(0, 4).map((g) => (
-                  <Pill key={`m-${g.source}-${g.signal_type}-${g.direction}`} tone="warn" icon={AlertTriangle}>
+                  <Pill key={`m-${g.source}-${g.signal_type}-${g.direction}`} tone="warn" icon={AlertTriangle} className="max-w-full shrink whitespace-normal rounded-2xl max-sm:px-2.5 max-sm:text-xs">
                     {typeLabel(g.signal_type)} · searah pasar
                   </Pill>
                 ))}
@@ -585,7 +584,7 @@ export function LedgerView() {
         ) : summary.isError ? null : cards.length === 0 ? (
           <EmptyState title="Belum ada sinyal untuk filter ini" description="Coba hapus filter, atau tunggu siklus berikutnya." />
         ) : (
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5 xl:grid-cols-2">
             {cards.map((g) => (
               <VerdictCard
                 key={`${g.source}|${g.signal_type}|${g.direction ?? 0}`}

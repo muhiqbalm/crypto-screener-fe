@@ -14,7 +14,7 @@ import { useBaskets } from '@/lib/queries/basket'
 /**
  * Preset page: each basket as ONE entry (one default strategy on a fixed coin list, one paper
  * account). Baskets come from the pre-registration seed, never from this page, so there is no
- * "Mulai paper" here: only progress and a link to Paper berjalan. Hidden while there is none.
+ * "Mulai paper" here: only progress and a link to Rapor → Paper. Hidden while there is none.
  */
 export function BasketPresetSection() {
   const q = useBaskets()
@@ -67,7 +67,7 @@ export function BasketPresetSection() {
               <div className="mt-5 border-t pt-4">
                 <Button asChild size="sm" className="rounded-full">
                   <Link href={basketHref(b.id)}>
-                    <PlayCircle aria-hidden="true" /> Lihat di Paper berjalan
+                    <PlayCircle aria-hidden="true" /> Lihat di Rapor
                   </Link>
                 </Button>
               </div>

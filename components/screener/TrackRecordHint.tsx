@@ -129,7 +129,7 @@ function Panel({ k, item, data }: { k: TrackKey; item: TrackRecordItem | null; d
 /**
  * Compact "rekam jejak" indicator next to a screener signal: a small icon coloured by
  * the 1-day verdict (grey = belum cukup data). Hover shows one line; click opens the
- * detail with the honesty note and, for admins, a link to Catatan Sinyal.
+ * detail with the honesty note and, for admins, a link to Rapor → Sinyal.
  * Renders nothing when the track record is unavailable or the label is not a signal.
  */
 export function TrackRecordHint({ k, symbol, className }: { k: TrackKey | null; symbol?: string; className?: string }) {
@@ -159,7 +159,7 @@ export function TrackRecordHint({ k, symbol, className }: { k: TrackKey | null; 
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild className="text-xs">
               <Link href={ledgerHref(k)}>
-                <ArrowUpRight /> Buka di Catatan Sinyal
+                <ArrowUpRight /> Buka di Rapor · Sinyal
               </Link>
             </DropdownMenuItem>
             {symbol && (

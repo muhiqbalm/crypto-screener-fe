@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import {
   Activity,
   ArrowUpRight,
@@ -32,6 +32,7 @@ import { formatBps, formatCount, formatNumber, formatPct, signClass } from '@/li
 import { formatTime, formatTimeframe } from '@/lib/utils/time'
 import { SOURCE_LABEL as SIGNAL_SOURCE_LABEL, typeLabel } from '@/lib/lab/ledger'
 import { strategyLabel } from '@/lib/lab/arena'
+import { raporHref } from '@/lib/lab/rapor'
 import { HONEST_VERDICT_COPY, HONEST_VERDICT_ORDER, rekonShare, rowVerdict, samplePeriod, type HonestVerdict } from '@/lib/lab/verdict'
 import { beforeLiveHistory } from '@/lib/bot/history'
 import {
@@ -120,12 +121,12 @@ function PaperBlock({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
   const rows = s.presets ?? []
   const target = s.target_trades ?? 30
   return (
-    <Block icon={Wallet} title="Paper" pill={<StatusPill kind="paper" size="xs" />} link={<AdminLink href="/lab/arena" isAdmin={isAdmin}>Paper berjalan</AdminLink>}>
+    <Block icon={Wallet} title="Paper" pill={<StatusPill kind="paper" size="xs" />} link={<AdminLink href={raporHref('paper')} isAdmin={isAdmin}>Lihat tab Paper</AdminLink>}>
       {!s.available || rows.length === 0 ? (
         <NoData s={s}>Belum ada preset paper di minggu ini.</NoData>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
             <BigNumber label="Transaksi" value={formatCount(s.trades_week ?? 0)} hint="minggu ini" />
             <BigNumber label="Aktif" value={formatCount(rows.filter((p) => p.active).length)} hint={`dari ${rows.length} preset`} />
             <BigNumber
@@ -401,7 +402,7 @@ const LEDGER_COLUMNS: ResponsiveColumn<LedgerGroupRow>[] = [
 function LedgerBlock({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
   const s = r.sections.ledger
   return (
-    <Block icon={ListChecks} title="Rekam jejak sinyal" link={<AdminLink href="/lab/signals" isAdmin={isAdmin}>Rekam jejak</AdminLink>}>
+    <Block icon={ListChecks} title="Rekam jejak sinyal" link={<AdminLink href={raporHref('sinyal')} isAdmin={isAdmin}>Lihat tab Sinyal</AdminLink>}>
       {!s.available ? (
         <NoData s={s} />
       ) : (
@@ -441,7 +442,7 @@ function LabBlock({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
         <NoData s={s}>Tidak ada uji atau preset baru di minggu ini.</NoData>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
             <BigNumber label="Uji" value={formatCount(s.runs ?? 0)} hint={`${formatCount(s.scans ?? 0)} banyak koin`} />
             <BigNumber label="Lolos" value={formatCount(s.pass ?? 0)} tone={s.pass ? 'bullish' : undefined} />
             <BigNumber label="Gagal" value={formatCount(s.fail ?? 0)} tone={s.fail ? 'bearish' : undefined} />
@@ -488,11 +489,11 @@ function SystemBlock({ r }: { r: WeeklyReport }) {
   return (
     <Block icon={Server} title="Kesehatan sistem">
       <div className="space-y-5">
-        <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
           <BigNumber label="Pembaruan" value={d.available ? formatCount(d.live ?? 0) : '—'} hint={d.available ? 'sistem' : NO_DATA} />
           <BigNumber label="Gagal" value={d.available ? formatCount(d.failed ?? 0) : '—'} tone={d.failed ? 'bearish' : undefined} hint="pembaruan" />
           <BigNumber label="Cadangan" value={b.available ? `${formatCount(b.ok ?? 0)} ok` : '—'} hint={b.available ? `${b.failed ?? 0} gagal` : NO_DATA} />
-          <BigNumber label="Terakhir" value={b.last ? formatTime(b.last.ts, { date: true, time: false }) : '—'} size="sm" hint={b.last ? formatTime(b.last.ts, { date: false }) : undefined} />
+          <BigNumber label="Terakhir" value={b.last ? formatTime(b.last.ts, { time: false, year: false }) : '—'} size="sm" hint={b.last ? formatTime(b.last.ts, { date: false }) : undefined} />
         </div>
         {s.processes ? (
           <div className="flex flex-wrap gap-2">
@@ -540,14 +541,13 @@ function openFolds(open: boolean) {
 }
 
 /**
- * Laporan mingguan. Readable by every logged-in account (CEO decision); links to admin-only
- * pages are hidden for team members. Opens the newest final (frozen) week unless `?week=` says
+ * Rapor → Minggu ini (the weekly report). Readable by every logged-in account (CEO decision);
+ * links to admin-only pages and tabs are hidden for team members. Opens the newest final (frozen) week unless `?week=` says
  * otherwise. Printing (button or Ctrl+P) unfolds every detail first so the PDF is complete.
  * Needs a Suspense boundary.
  */
 export function WeeklyReportView() {
   const router = useRouter()
-  const pathname = usePathname()
   const params = useSearchParams()
   const me = useLabMe()
   const isAdmin = Boolean(me.data?.is_admin)
@@ -568,7 +568,7 @@ export function WeeklyReportView() {
   }, [])
 
   function pick(w: string) {
-    router.replace(w === fallback ? pathname : `${pathname}?week=${encodeURIComponent(w)}`, { scroll: false })
+    router.replace(raporHref('minggu', { week: w === fallback ? null : w }), { scroll: false })
   }
 
   const r = report.data

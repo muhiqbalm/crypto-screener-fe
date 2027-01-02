@@ -9,15 +9,16 @@ import { hubForPath, type HubId } from '@/lib/nav'
 const HUB_LABEL: Record<HubId, string> = {
   uji: 'Sub-menu Uji strategi',
   hasil: 'Sub-menu Hasil uji',
-  paper: 'Sub-menu Paper berjalan',
+  rapor: 'Tab Rapor',
+  paper: 'Tampilan Paper',
   koin: 'Tampilan Peluang koin',
 }
 
 /**
  * Header for Strategi (Lab) pages. The old 11-tab strip and the regime badge
  * are gone (regime lives in the market ribbon). Pages that belong to a hub
- * (Uji strategi, Hasil uji, Paper berjalan) get that hub's sub-tabs (max 3)
- * automatically; pass `hub={null}` to hide them.
+ * (Uji strategi, Hasil uji) get that hub's sub-tabs (max 3) automatically;
+ * pass `hub={null}` to hide them.
  */
 export function LabHeader({
   title,

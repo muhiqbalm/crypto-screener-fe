@@ -16,7 +16,7 @@ export default function LabPresetsPage() {
         help={{
           apaIni: 'Preset adalah setting strategi yang disimpan dari hasil uji. Statusnya menunjukkan rapor saat disimpan atau keadaan paper-nya sekarang.',
           caraPakai: [
-            'Pilih preset yang Lolos, lalu tekan "Mulai paper". Akun simulasi 10,000 USDT dibuat otomatis dan kamu dibawa ke Paper berjalan.',
+            'Pilih preset yang Lolos, lalu tekan "Mulai paper". Akun simulasi 10,000 USDT dibuat otomatis dan kamu dibawa ke Rapor, tab Paper.',
             'Ketuk satu baris untuk detail, uji ulang, pantau sinyal saja (tanpa paper), atau hapus.',
             'Preset yang sedang paper menunjukkan progres menuju 30 transaksi. Penilaian dilakukan setelah itu.',
           ],

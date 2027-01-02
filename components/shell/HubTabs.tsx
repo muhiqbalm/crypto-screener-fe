@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils/cn'
 import { HUB_TABS, isNavItemActive, type HubId, type HubTab } from '@/lib/nav'
 
 export interface HubTabsProps {
-  /** A hub from lib/nav.ts HUB_TABS ('uji' | 'hasil' | 'paper' | 'koin') … */
+  /** A hub from lib/nav.ts HUB_TABS ('uji' | 'hasil' | 'rapor' | 'paper' | 'koin') … */
   hub?: HubId
   /** … or your own tabs (max 3). */
   items?: readonly HubTab[]
@@ -18,6 +18,8 @@ export interface HubTabsProps {
   value?: string
   /** Accessible name, e.g. "Tampilan Peluang koin". */
   label: string
+  /** `sm` = second level under another tab strip (Rapor → Paper → Klasemen · Jurnal transaksi). */
+  size?: 'md' | 'sm'
   className?: string
 }
 
@@ -26,7 +28,7 @@ export interface HubTabsProps {
  * ≥ 640 px: underline tabs. < 640 px: a full-width segmented control (all
  * tabs visible, no sideways scrolling).
  */
-export function HubTabs({ hub, items, value, label, className }: HubTabsProps) {
+export function HubTabs({ hub, items, value, label, size = 'md', className }: HubTabsProps) {
   const pathname = usePathname()
   const all: readonly HubTab[] = items ?? (hub ? HUB_TABS[hub] : [])
   const tabs = all.slice(0, 3)
@@ -36,6 +38,8 @@ export function HubTabs({ hub, items, value, label, className }: HubTabsProps) {
   if (tabs.length === 0) return null
 
   const isActive = (t: HubTab) => (value !== undefined ? t.value === value : isNavItemActive(t, pathname))
+  const sm = size === 'sm'
+  const on = sm ? 'bg-card text-foreground shadow-sm ring-1 ring-border' : 'bg-brand text-brand-foreground shadow-sm'
 
   return (
     <nav aria-label={label} className={className}>
@@ -52,8 +56,9 @@ export function HubTabs({ hub, items, value, label, className }: HubTabsProps) {
               href={t.href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                active ? 'bg-brand text-brand-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+                'flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                sm ? 'h-9' : 'h-10',
+                active ? on : 'text-muted-foreground hover:text-foreground',
               )}
             >
               {t.icon && <t.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
@@ -73,8 +78,9 @@ export function HubTabs({ hub, items, value, label, className }: HubTabsProps) {
               title={t.hint}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-5 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                active ? 'bg-brand text-brand-foreground shadow-sm' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+                'inline-flex shrink-0 items-center gap-2 rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                sm ? 'h-8 px-4' : 'h-10 px-5',
+                active ? on : 'text-muted-foreground hover:bg-accent hover:text-foreground',
               )}
             >
               {t.icon && <t.icon className="h-4 w-4" aria-hidden="true" />}

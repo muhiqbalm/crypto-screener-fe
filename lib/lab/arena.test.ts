@@ -74,7 +74,7 @@ describe('arena helpers', () => {
     expect(lastActionLabel({ time: 't', kind: 'close', side: 'short', price: 1, reason: 'hard_sl', pnl: -1, source: 'paper_auto' })).toBe('Tutup Short · Kena batal jika (SL)')
     expect(arenaLinks(row(7, 'x', 'ETH', '2x', 0))).toEqual({
       preset: '/lab/presets#preset-7',
-      journal: '/journal?account_id=107',
+      journal: '/rapor?tab=paper&view=jurnal&account_id=107',
       watch: '/chart?watch=207',
     })
   })
@@ -173,7 +173,7 @@ describe('highlight param', () => {
     for (const v of [null, '', '0', '-1', '1e3', 'abc', '12;drop', '1234567890']) expect(parseHighlight(v)).toBeNull()
   })
   it('builds the link', () => {
-    expect(arenaHref(5)).toBe('/lab/arena?highlight=5')
-    expect(arenaHref(null)).toBe('/lab/arena')
+    expect(arenaHref(5)).toBe('/rapor?tab=paper&highlight=5')
+    expect(arenaHref(null)).toBe('/rapor?tab=paper')
   })
 })

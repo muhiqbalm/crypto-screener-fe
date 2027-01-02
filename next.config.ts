@@ -79,6 +79,14 @@ export const LEGACY_REDIRECTS = [
   // Studio strategi merged into Chart (27 Des 2026): `/studio?symbol=SOL&tf=1h`
   // → `/chart?tab=strategi&symbol=SOL&tf=1h`.
   { source: "/studio", destination: "/chart?tab=strategi", permanent: false },
+  // Laporan mingguan, Paper berjalan (+ Jurnal) and Rekam jejak sinyal became tabs of
+  // one page (2 Jan 2027, lib/lab/rapor.ts). Notifications, Telegram messages and saved
+  // reports keep using the old addresses: `/lab/arena?highlight=5` →
+  // `/rapor?tab=paper&highlight=5`.
+  { source: "/lab/report", destination: "/rapor", permanent: false },
+  { source: "/lab/arena", destination: "/rapor?tab=paper", permanent: false },
+  { source: "/lab/signals", destination: "/rapor?tab=sinyal", permanent: false },
+  { source: "/journal", destination: "/rapor?tab=paper&view=jurnal", permanent: false },
 ] as const;
 
 const nextConfig: NextConfig = {

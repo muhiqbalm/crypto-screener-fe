@@ -37,9 +37,9 @@ export interface StartPaperPreset {
 
 /**
  * Confirm step for "Mulai paper". Default: a new simulated account (10,000 USDT) whose
- * position size mirrors the preset's test, so Paper berjalan can compare like with like.
+ * position size mirrors the preset's test, so Rapor → Paper can compare like with like.
  * Extra warning for a GAGAL preset; a note for a preset without a test report.
- * On success it navigates to /lab/arena?highlight=<presetId>.
+ * On success it navigates to /rapor?tab=paper&highlight=<presetId>.
  */
 export function StartPaperDialog({
   preset,
@@ -93,7 +93,7 @@ export function StartPaperDialog({
           </div>
           <AlertDialogDescription>
             Lab menghitung sinyal preset ini tiap candle {formatTimeframe(preset.timeframe)} tutup lalu membuka posisi di akun simulasi.{' '}
-            <b>Tidak ada order sungguhan</b> ke exchange. Hasilnya muncul di Paper berjalan.
+            <b>Tidak ada order sungguhan</b> ke exchange. Hasilnya muncul di Rapor, tab Paper.
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -108,7 +108,7 @@ export function StartPaperDialog({
         )}
         {untested && (
           <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-            Preset ini belum diuji, jadi Paper berjalan tidak punya acuan untuk menilai &quot;Sesuai uji?&quot;.
+            Preset ini belum diuji, jadi tidak ada acuan untuk menilai &quot;Sesuai uji?&quot;.
           </p>
         )}
 

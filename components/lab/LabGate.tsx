@@ -1,28 +1,22 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { ShieldAlert, TriangleAlert } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { useLabMe } from '@/lib/queries/lab'
 import { ApiError } from '@/lib/api/errors'
 import { PageContainer } from '@/components/shell/page'
-import { isReadableByAll } from '@/lib/nav'
 
 /**
- * Strategi (Lab) pages are admin-only, except the read-only pages every team
- * account may open (lib/nav.ts LAB_READ_ALL_PREFIXES, e.g. Laporan mingguan).
+ * Strategi (Lab) pages and Status bot are admin-only. (The weekly report every
+ * team account may read lives in /rapor, outside this gate.)
  * The backend is the real gate (every /lab call checks the JWT); this only
  * avoids rendering a page full of 403 errors. "Not an admin" and "could not
  * check" are different messages; the second one has a retry button.
  */
 export function LabGate({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  const openToAll = isReadableByAll(pathname)
-  const { data, isPending, isError, error, refetch, isFetching } = useLabMe(!openToAll)
-
-  if (openToAll) return <>{children}</>
+  const { data, isPending, isError, error, refetch, isFetching } = useLabMe()
 
   if (isPending) {
     return (
@@ -66,7 +60,7 @@ export function LabGate({ children }: { children: React.ReactNode }) {
           <ShieldAlert className="h-10 w-10 text-warn" aria-hidden="true" />
           <h1 className="text-lg font-bold">Halaman ini khusus admin</h1>
           <p className="text-sm text-muted-foreground">
-            Akun kamu belum punya akses ke alat Strategi. Laporan mingguan dan Peluang koin tetap bisa kamu baca.
+            Akun kamu belum punya akses ke alat Strategi. Rapor mingguan dan Peluang koin tetap bisa kamu baca.
           </p>
           <Button asChild variant="outline">
             <Link href="/beranda">Kembali ke halaman Hari ini</Link>

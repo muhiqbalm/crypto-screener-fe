@@ -49,24 +49,24 @@ function LeaderRow({ row, rank, reviewN, spark, highlighted, onOpen }: { row: Ar
   const outline = row.drift.status === 'menyimpang' ? 'warn' : undefined
   return (
     <DeckCard onClick={onOpen} ariaLabel={`Detail ${row.preset.name}`} outline={outline} highlighted={highlighted} bodyClassName="p-5 sm:p-6">
-      <div className="grid items-center gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)_140px_minmax(0,1.3fr)_20px]">
+      <div className="grid items-center gap-x-5 gap-y-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_minmax(0,1.45fr)_20px]">
         <div className="flex min-w-0 items-center gap-3">
           <RankBadge rank={rank} />
           <CoinAvatar coin={row.preset.coin} />
           <div className="min-w-0">
-            <div className="font-display truncate text-lg font-semibold tracking-tight">{row.preset.name}</div>
-            <div className="truncate text-[13px] text-muted-foreground">
+            <div className="font-display text-lg font-semibold leading-snug tracking-tight [overflow-wrap:anywhere]">{row.preset.name}</div>
+            <div className="text-[13px] text-muted-foreground">
               {strategyLabel(row.preset.template_id)} · {formatTimeframe(row.preset.timeframe)}
               {row.preset.live_reference && ' · setting bot live'}
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5 lg:hidden">
+            <div className="mt-2 flex flex-wrap gap-1.5 xl:hidden">
               <DriftPill status={row.drift.status} />
               {!isRunning(row) && <Pill tone="muted">Paper mati</Pill>}
             </div>
           </div>
         </div>
-        {/* phones: Hasil bersih · Turun terdalam · sparkline side by side; ≥ lg: three columns of the row grid */}
-        <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-4 lg:contents">
+        {/* phones: Hasil bersih · Turun terdalam · sparkline side by side; ≥ xl: three columns of the row grid */}
+        <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 sm:gap-4 xl:contents">
           <BigNumber label="Hasil bersih" value={<CountUp value={s.return_pct ?? 0} format={pct2} />} tone={signTone(s.return_pct)} size="sm" hint={`sejak ${formatDate(row.account.created_at, { year: 'auto' })}`} />
           <BigNumber
             label="Turun terdalam"
@@ -75,7 +75,7 @@ function LeaderRow({ row, rank, reviewN, spark, highlighted, onOpen }: { row: Ar
             size="sm"
             hint="dari puncak"
           />
-          <Spark values={spark} width={120} height={44} label={`Kurva modal ${row.preset.name}`} className="lg:w-[140px]" />
+          <Spark values={spark} width={120} height={44} label={`Kurva modal ${row.preset.name}`} className="max-sm:w-24!" />
         </div>
         <div className="min-w-0 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
@@ -86,13 +86,13 @@ function LeaderRow({ row, rank, reviewN, spark, highlighted, onOpen }: { row: Ar
             </span>
           </div>
           <Meter value={s.n_closed} max={reviewN} label={`${s.n_closed} dari ${reviewN} transaksi paper`} />
-          <div className="hidden flex-wrap gap-1.5 lg:flex">
+          <div className="hidden flex-wrap gap-1.5 xl:flex">
             <DriftPill status={row.drift.status} />
             {!isRunning(row) && <Pill tone="muted">Paper mati</Pill>}
           </div>
         </div>
-        <ChevronRight className="hidden h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 lg:block" aria-hidden="true" />
-        {!row.open_position && <PrePaperHint text={prePaperHint(row.watch.strategy_position, row.preset.timeframe)} className="lg:col-span-full" />}
+        <ChevronRight className="hidden h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 xl:block" aria-hidden="true" />
+        {!row.open_position && <PrePaperHint text={prePaperHint(row.watch.strategy_position, row.preset.timeframe)} className="xl:col-span-full" />}
       </div>
     </DeckCard>
   )
@@ -146,7 +146,7 @@ function Method({ r }: { r: ArenaReport }) {
 }
 
 /**
- * Paper berjalan → Klasemen. `/lab/arena?highlight=<presetId>` marks that preset and shows a
+ * Rapor → Paper → Klasemen. `/rapor?tab=paper&highlight=<presetId>` marks that preset and shows a
  * "baru dimulai" note on top: "Mulai paper" (Preset page) and "Simpan sebagai preset & mulai
  * paper" (run detail) navigate here with it. Needs a Suspense boundary (useSearchParams).
  */
@@ -174,8 +174,8 @@ export function ArenaView() {
     return m
   }, [curvesQ.data])
 
-  if (q.isPending) return <LoadingState rows={8} label="Memuat Paper berjalan…" />
-  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} title="Paper berjalan tidak bisa dimuat" />
+  if (q.isPending) return <LoadingState rows={8} label="Memuat klasemen paper…" />
+  if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} title="Klasemen paper tidak bisa dimuat" />
   const r = q.data
   const reviewN = r.review_min_trades || REVIEW_MIN_TRADES
   const a = arenaAnswer(r)
@@ -212,7 +212,7 @@ export function ArenaView() {
           </div>
         ) : (
           <div role="status" className="rounded-3xl border border-dashed p-5 text-[15px] text-muted-foreground">
-            Preset #{highlight} belum ada di Paper berjalan. Mulai dari halaman Preset.
+            Preset #{highlight} belum ada di klasemen. Mulai paper dari halaman Preset.
           </div>
         ))}
 
@@ -225,14 +225,14 @@ export function ArenaView() {
       ) : (
         <>
           {/* bento: answer (hero) + three numbers */}
-          <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
             <DeckCard
               hero
               icon={a.drifting.length ? AlertTriangle : Activity}
               iconTone={tone}
               eyebrow="Jawaban"
               action={<StatusPill kind="paper" />}
-              className="col-span-2 lg:row-span-2"
+              className="col-span-2 xl:row-span-2"
               fill
             >
               <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{a.text}</p>

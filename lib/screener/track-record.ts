@@ -12,6 +12,7 @@ import type {
   TrackVerdict,
 } from '@/lib/api/types/ledger'
 import type { AssetDetail } from '@/lib/api/types/screener'
+import { raporHref } from '@/lib/lab/rapor'
 import { HONEST_VERDICT_COPY, honestVerdict, type HonestVerdict } from '@/lib/lab/verdict'
 
 export type TrackSignalType = 'komposit' | 'komposit_high' | 'tier_a' | 'tier_c' | 'momentum' | 'funding' | 'oi'
@@ -131,9 +132,7 @@ export function ledgerSymbol(sym: string): string {
   return sym.toUpperCase().split(':')[0].replace('/', '')
 }
 
-/** /lab/signals pre-filtered to this signal type, long/short split on. */
+/** Rapor → Sinyal pre-filtered to this signal type, long/short split on. */
 export function ledgerHref(k: TrackKey, symbol?: string): string {
-  const qs = new URLSearchParams({ type: k.type, split: '1' })
-  if (symbol) qs.set('symbol', symbol)
-  return `/lab/signals?${qs.toString()}`
+  return raporHref('sinyal', { type: k.type, split: '1', symbol })
 }

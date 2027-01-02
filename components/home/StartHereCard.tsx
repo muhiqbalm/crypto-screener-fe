@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Compass, FileText, FlaskConical, Newspaper, Activity, Wallet, X, type LucideIcon } from 'lucide-react'
+import { RAPOR_PATH } from '@/lib/lab/rapor'
 
 const KEY = 'bmtm:beranda:mulai:v1'
 
@@ -22,7 +23,7 @@ function tasks(isAdmin: boolean): Task[] {
     isAdmin
       ? { href: '/lab', title: 'Uji strategi', text: 'Coba ide di data lama', Icon: FlaskConical }
       : { href: '/koin', title: 'Lihat peluang koin', text: 'Koin dan arahnya', Icon: Compass },
-    { href: '/lab/report', title: 'Baca laporan', text: 'Ringkasan minggu lalu', Icon: FileText },
+    { href: RAPOR_PATH, title: 'Baca rapor', text: 'Ringkasan minggu lalu', Icon: FileText },
   ]
 }
 

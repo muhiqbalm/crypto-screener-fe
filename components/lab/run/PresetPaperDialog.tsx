@@ -34,11 +34,11 @@ function idValue(v: string): LabId {
 
 /**
  * One dialog for "Simpan sebagai preset & mulai paper": the preset label (pre-filled) and the
- * paper account. It reuses the paper flow of Paper berjalan (W3b): by default a new simulated
+ * paper account. It reuses the paper flow of Rapor → Paper (W3b): by default a new simulated
  * account of 10,000 USDT whose position size mirrors the preset's test (mirrorSizing), so
  * "Sesuai uji?" compares like with like; useStartPaper reuses an untouched "Paper <preset>"
  * account or creates it, then watches the preset with auto-paper. A retry after a partial
- * failure never saves the preset twice. On success: /lab/arena?highlight=<presetId>.
+ * failure never saves the preset twice. On success: /rapor?tab=paper&highlight=<presetId>.
  * Paper only: no real order is ever sent.
  */
 export function PresetPaperDialog({
@@ -148,7 +148,7 @@ export function PresetPaperDialog({
           )}
           {!run.verdict && (
             <p className="rounded-lg border border-dashed p-3 text-xs text-muted-foreground">
-              Uji ini tidak punya rapor, jadi Paper berjalan tidak punya acuan untuk menilai &quot;Sesuai uji?&quot;.
+              Uji ini tidak punya rapor, jadi tidak ada acuan untuk menilai &quot;Sesuai uji?&quot;.
             </p>
           )}
 

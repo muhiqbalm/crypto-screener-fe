@@ -58,14 +58,14 @@ function answerOf(s: JournalStats, live: boolean): string {
 function Numbers({ s, live, perAccount }: { s: JournalStats; live: boolean; perAccount: boolean }) {
   const wr = winratePct(s.winrate)
   return (
-    <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
       <DeckCard
         hero
         icon={Wallet}
         iconTone={live ? 'warn' : 'lab'}
         eyebrow={live ? 'Hasil bersih · uang asli' : 'Hasil bersih · simulasi'}
         action={<StatusPill kind={live ? 'live' : 'paper'} />}
-        className="col-span-2 lg:row-span-2"
+        className="col-span-2 xl:row-span-2"
       >
         <div className={cn('font-display text-[48px] font-bold leading-none tracking-tight tabular-nums sm:text-[56px]', signClass(s.net_pnl))}>
           <CountUp value={s.net_pnl ?? 0} format={(v) => formatUsdSigned(v)} />
@@ -75,11 +75,11 @@ function Numbers({ s, live, perAccount }: { s: JournalStats; live: boolean; perA
         <CardLink href="#transaksi" className="mt-5">Lihat transaksi</CardLink>
       </DeckCard>
       <DeckCard icon={Target} iconTone="info" title="Persentase menang">
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Ring value={wr ?? 0} max={100} tone={wr !== null && wr >= 50 ? 'bullish' : 'warn'} size={76} label={wr === null ? 'tidak tersedia' : `${Math.round(wr)}% menang`}>
             <span className="font-display text-lg font-bold tabular-nums">{wr === null ? '—' : `${Math.round(wr)}%`}</span>
           </Ring>
-          <span className="text-[13px] text-muted-foreground">transaksi yang untung</span>
+          <span className="min-w-20 flex-1 text-[13px] text-muted-foreground">transaksi yang untung</span>
         </div>
       </DeckCard>
       <DeckCard icon={Gauge} iconTone="lab" title={<Term k="r_multiple" />}>
@@ -298,7 +298,7 @@ function PaperVsTest() {
 // ── page ────────────────────────────────────────────────────────────────────
 
 /**
- * Paper berjalan → Jurnal. Paper only by default: imported live-bot trades appear only when
+ * Rapor → Paper → Jurnal transaksi. Paper only by default: imported live-bot trades appear only when
  * the switch is on (marked LIVE) and never count in the paper statistics. Newest first.
  * `?account_id=<n>` pre-filters one account (links from Klasemen). Needs a Suspense boundary.
  */
@@ -336,7 +336,7 @@ export function JournalView() {
         <summary className="cursor-pointer select-none text-[17px] font-semibold tracking-tight">
           Filter{Object.keys(filters).length ? ' (aktif)' : ''}
         </summary>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
           <div className="space-y-1.5">
             <Label htmlFor="f-account" className="text-sm">Akun simulasi</Label>
             <select id="f-account" value={String(draft.account_id ?? '')} onChange={(e) => setDraft({ ...draft, account_id: e.target.value })} className={selectCls}>

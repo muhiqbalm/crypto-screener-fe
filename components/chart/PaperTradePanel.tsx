@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { signClass } from '@/components/lab/LabBadges'
+import { jurnalHref } from '@/lib/lab/rapor'
 import { formatNumber, formatPrice, formatQty, formatScore, formatUsd, formatUsdSigned } from '@/lib/utils/format'
 import { notify } from '@/lib/utils/toast'
 import { cn } from '@/lib/utils/cn'
@@ -131,7 +132,7 @@ export function PaperTradePanel(p: Props) {
       <CardHeader className="space-y-2 pb-2">
         <CardTitle className="flex items-center justify-between gap-2 text-[17px] font-semibold tracking-tight">
           <span>Paper trade (simulasi)</span>
-          <Link href="/journal" className="inline-flex items-center gap-1 text-[13px] font-semibold normal-case text-info hover:underline">
+          <Link href={jurnalHref()} className="inline-flex items-center gap-1 text-[13px] font-semibold normal-case text-info hover:underline">
             <FileText className="h-3 w-3" /> Jurnal
           </Link>
         </CardTitle>
@@ -148,7 +149,7 @@ export function PaperTradePanel(p: Props) {
           </p>
         ) : (p.accounts.data ?? []).length === 0 ? (
           <p className="text-[14px] text-muted-foreground">
-            Belum ada akun paper. <Link href="/journal" className="underline">Buat akun di halaman Jurnal</Link>.
+            Belum ada akun paper. <Link href={jurnalHref()} className="underline">Buat akun di Rapor · Jurnal transaksi</Link>.
           </p>
         ) : (
           <div className="space-y-1">

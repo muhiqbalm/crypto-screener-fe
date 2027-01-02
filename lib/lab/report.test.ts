@@ -123,6 +123,21 @@ describe('topFindings (Ringkasan minggu ini)', () => {
     expect(team.href).toBeUndefined()
     expect(topFindings(r, { isAdmin: true })[0].href).toBe('/bot')
   })
+
+  it('links paper and signal findings to their tabs, for admins only', () => {
+    const r = emptyReport()
+    r.sections.paper = {
+      available: true, target_trades: 30, trades_week: 5, trades_total: 12,
+      presets: [{ trades_total: 12 }] as NonNullable<WeeklyReport['sections']['paper']['presets']>,
+    }
+    r.sections.ledger = { available: true, counts_week: { terbukti: 1 }, signals_week: 40 }
+    const links = (isAdmin: boolean) => topFindings(r, { isAdmin }).map((f) => [f.key, f.href, f.linkLabel])
+    expect(links(true)).toEqual([
+      ['paper', '/rapor?tab=paper', 'Lihat tab Paper'],
+      ['ledger', '/rapor?tab=sinyal', 'Lihat tab Sinyal'],
+    ])
+    expect(links(false)).toEqual([['paper', undefined, undefined], ['ledger', undefined, undefined]])
+  })
 })
 
 describe('report labels', () => {
@@ -133,7 +148,7 @@ describe('report labels', () => {
       { id: 'outlook', title: 'Outlook Koin', href: '/lab/outlook', note: 'x' },
     ]
     expect(reportHooks(hooks, true).map((h) => [h.title, h.href])).toEqual([
-      ['Paper berjalan', '/lab/arena'], ['Status bot', '/bot'], ['Peluang koin', '/koin'],
+      ['Klasemen paper', '/rapor?tab=paper'], ['Status bot', '/bot'], ['Peluang koin', '/koin'],
     ])
     expect(reportHooks(hooks, false).map((h) => h.id)).toEqual(['outlook'])
   })
