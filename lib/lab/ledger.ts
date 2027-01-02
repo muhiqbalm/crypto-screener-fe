@@ -125,7 +125,7 @@ export function daysBetween(fromIso: string | null | undefined, now: number = Da
   return Math.max(0, Math.floor((now - t) / 86_400_000))
 }
 
-// ── URL filters (/lab/signals?source=&type=&symbol=&since=&until=&split=1&h=) ──
+// ── URL filters (/rapor?tab=sinyal&source=&type=&symbol=&since=&until=&split=1&h=) ──
 
 export interface LedgerFilterState extends LedgerFilters {
   split: boolean

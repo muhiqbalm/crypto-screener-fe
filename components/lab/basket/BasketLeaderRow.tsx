@@ -35,7 +35,7 @@ export function BasketLeaderRow({ row, rank, highlighted, onOpen }: { row: Baske
   )
   return (
     <DeckCard onClick={onOpen} ariaLabel={`Detail ${b.name}`} outline={bad ? 'warn' : 'lab'} highlighted={highlighted} bodyClassName="p-5 sm:p-6" id={`basket-${b.id}`}>
-      <div className="grid items-center gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)_minmax(0,1fr)_140px_minmax(0,1.3fr)_20px]">
+      <div className="grid items-center gap-x-5 gap-y-4 xl:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)_minmax(0,1fr)_120px_minmax(0,1.45fr)_20px]">
         <div className="flex min-w-0 items-center gap-3">
           <RankBadge rank={rank} />
           <BasketAvatar n={b.n_coins} />
@@ -44,13 +44,13 @@ export function BasketLeaderRow({ row, rank, highlighted, onOpen }: { row: Baske
             <div className="text-[13px] text-muted-foreground">
               {b.template_label} · {formatTimeframe(b.timeframe)} · {formatCount(b.n_coins)} koin
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5 lg:hidden">{pills}</div>
+            <div className="mt-2 flex flex-wrap gap-1.5 xl:hidden">{pills}</div>
           </div>
         </div>
-        <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-4 lg:contents">
+        <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 sm:gap-4 xl:contents">
           <BigNumber label="Hasil bersih" value={<CountUp value={ret ?? 0} format={pct2} />} tone={signTone(ret)} size="sm" hint={since ? `sejak ${since}` : undefined} />
           <BigNumber label="Turun terdalam" value={dd === null ? '—' : formatPct(-Math.abs(dd), { digits: 1 })} tone={dd ? 'bearish' : 'muted'} size="sm" hint={since ? 'dari puncak' : undefined} />
-          <Spark values={row.spark} width={120} height={44} label={`Kurva modal ${b.name}`} className="lg:w-[140px]" />
+          <Spark values={row.spark} width={120} height={44} label={`Kurva modal ${b.name}`} className="max-sm:w-24!" />
         </div>
         <div className="min-w-0 space-y-2">
           <div className="flex items-baseline justify-between gap-2">
@@ -61,11 +61,11 @@ export function BasketLeaderRow({ row, rank, highlighted, onOpen }: { row: Baske
             </span>
           </div>
           <Meter value={Math.min(row.progress.n, row.progress.of)} max={row.progress.of} label={`${row.progress.n} dari ${row.progress.of} transaksi basket`} />
-          <div className="hidden flex-wrap gap-1.5 lg:flex">{pills}</div>
+          <div className="hidden flex-wrap gap-1.5 xl:flex">{pills}</div>
         </div>
-        <ChevronRight className="hidden h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 lg:block" aria-hidden="true" />
+        <ChevronRight className="hidden h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 xl:block" aria-hidden="true" />
 
-        <div className="min-w-0 space-y-2.5 border-t pt-4 lg:col-span-full">
+        <div className="min-w-0 space-y-2.5 border-t pt-4 xl:col-span-full">
           <p className="text-[14px] text-muted-foreground">
             {formatCount(row.open_positions)} posisi terbuka · {formatCount(row.gate.coins)} koin sudah bertransaksi
             {row.waiting.n > 0 && (

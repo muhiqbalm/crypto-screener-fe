@@ -10,6 +10,7 @@ import {
   Grid3x3,
   House,
   ListChecks,
+  ListOrdered,
   Newspaper,
   PlayCircle,
   Radar,
@@ -21,6 +22,7 @@ import {
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react'
+import { RAPOR_PATH, jurnalHref, raporHref } from '@/lib/lab/rapor'
 import { coinOf } from '@/lib/utils/format'
 
 /**
@@ -31,7 +33,7 @@ import { coinOf } from '@/lib/utils/format'
  *   Hari ini           Hari ini (Beranda) · Status bot
  *   PASAR              Sentimen & berita → Arus besar → Peluang koin
  *   CHART & STRATEGI   Chart (incl. the old Studio strategi) → Uji strategi → Hasil uji → Preset
- *   RAPOR              Paper berjalan · Rekam jejak sinyal · Laporan mingguan
+ *   RAPOR              Rapor: Minggu ini · Paper (Klasemen, Jurnal transaksi) · Sinyal
  *   AKUN               Saldo & posisi [LIVE]
  *   USER HUB           (components/shell/UserHub.tsx): Akun & koneksi, where the
  *                      webhook settings live; the alert log (/webhook) is linked there.
@@ -39,12 +41,15 @@ import { coinOf } from '@/lib/utils/format'
  * Every item carries `question`: the one question its page answers, printed on
  * the page as "Halaman ini menjawab: …" (components/shell/PageQuestion.tsx).
  *
- * Admin sees 13 items, everyone else 7. Chart is for every logged-in member: its
- * Strategi / Cari koin tabs (ex Studio strategi, merged 27 Des 2026; /studio
- * redirects to /chart?tab=strategi) use the Studio API, open to all
- * (KONTRAK-STUDIO.md); its Lab tab is admin only. Laporan mingguan is readable
- * by all (CEO decision K1). `access` is a UI hint only: the backend enforces
- * every permission.
+ * Admin sees 11 items, everyone else 7. Two pages are merged hubs whose tabs
+ * live in the query string, open to every member with admin-only tabs inside:
+ *  - Chart (+ ex Studio strategi, 27 Des 2026): Strategi / Cari koin use the
+ *    Studio API, open to all (KONTRAK-STUDIO.md); the Lab tab is admin only.
+ *  - Rapor (ex Laporan mingguan, Paper berjalan + Jurnal, Rekam jejak sinyal,
+ *    2 Jan 2027, lib/lab/rapor.ts): the weekly report is readable by all (CEO
+ *    decision K1); the Paper and Sinyal tabs are admin only.
+ * Old addresses redirect (next.config.ts). `access` is a UI hint only: the
+ * backend enforces every permission.
  */
 
 export type NavAccess = 'all' | 'admin'
@@ -200,31 +205,15 @@ export const NAV_CLUSTERS: NavCluster[] = [
       {
         id: 'rapor',
         items: [
+          // Everyone reads the weekly report (first tab); the Paper and Sinyal
+          // tabs inside are for admins, so the item itself is in everyone's menu.
           {
-            href: '/lab/arena',
-            label: 'Paper berjalan',
-            hint: 'Semua preset simulasi & jurnal',
-            question: 'Kalau dijalankan sekarang tanpa uang asli, untung atau rugi?',
-            icon: PlayCircle,
-            activePrefixes: ['/journal'],
-            access: 'admin',
-          },
-          {
-            href: '/lab/signals',
-            label: 'Rekam jejak sinyal',
-            hint: 'Sinyal mana yang terbukti',
-            question: 'Sinyal mana yang terbukti benar setelah harganya berjalan?',
-            icon: ListChecks,
-            access: 'admin',
-          },
-          // Readable by every logged-in account (CEO decision K1), so it is in
-          // everyone's menu; actions inside stay admin-only in the backend.
-          {
-            href: '/lab/report',
-            label: 'Laporan mingguan',
-            hint: 'Ringkasan minggu: paper, sinyal, bot',
-            question: 'Minggu ini bagaimana hasil paper, sinyal, dan bot?',
+            href: RAPOR_PATH,
+            label: 'Rapor',
+            hint: 'Laporan mingguan, paper & rekam jejak sinyal',
+            question: 'Strategi dan sinyal kita terbukti atau tidak?',
             icon: FileText,
+            activePrefixes: ['/lab/report', '/lab/arena', '/lab/signals', '/journal'],
           },
         ],
       },
@@ -267,7 +256,7 @@ export function navForRole(isAdmin: boolean): { home: NavItem; clusters: NavClus
   return { home: HOME_ITEM, clusters }
 }
 
-/** Every menu item a role sees, Hari ini first (admin 13, others 7). */
+/** Every menu item a role sees, Hari ini first (admin 11, others 7). */
 export function navItemsForRole(isAdmin: boolean): NavItem[] {
   const { home, clusters } = navForRole(isAdmin)
   return [home, ...clusters.flatMap((c) => c.sections.flatMap((s) => s.items))]
@@ -289,16 +278,6 @@ export function activeNavItem(pathname: string, isAdmin = true): NavItem | null 
 /** Link to a coin's page (Peluang koin): "ETHUSDT" / "ETH/USDT:USDT" / "ETH" → "/koin/ETH". */
 export function coinHref(symbol: string): string {
   return `/koin/${encodeURIComponent(coinOf(symbol))}`
-}
-
-/**
- * Lab paths every logged-in user may READ (CEO decision K1). The Lab gate lets
- * these through; actions on them stay admin-only in the backend.
- */
-export const LAB_READ_ALL_PREFIXES = ['/lab/report'] as const
-
-export function isReadableByAll(pathname: string): boolean {
-  return LAB_READ_ALL_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))
 }
 
 // ── Hub sub-tabs (max 3 per page) ──────────────────────────────────────────
@@ -326,10 +305,16 @@ export const HUB_TABS = {
     { href: '/lab/leaderboard', label: 'Peringkat', icon: Trophy },
     { href: '/lab/compare', label: 'Bandingkan', icon: Scale },
   ],
-  /** Paper berjalan: Klasemen · Jurnal */
+  /** Rapor tabs (query string): Minggu ini · Paper · Sinyal; the last two for admins only */
+  rapor: [
+    { href: raporHref(), label: 'Minggu ini', icon: FileText, value: 'minggu' },
+    { href: raporHref('paper'), label: 'Paper', icon: PlayCircle, value: 'paper' },
+    { href: raporHref('sinyal'), label: 'Sinyal', icon: ListChecks, value: 'sinyal' },
+  ],
+  /** Inside Rapor → Paper (query string): Klasemen · Jurnal transaksi */
   paper: [
-    { href: '/lab/arena', label: 'Klasemen', icon: PlayCircle },
-    { href: '/journal', label: 'Jurnal', icon: BookOpen },
+    { href: raporHref('paper'), label: 'Klasemen', icon: ListOrdered, value: 'klasemen' },
+    { href: jurnalHref(), label: 'Jurnal transaksi', icon: BookOpen, value: 'jurnal' },
   ],
   /** Peluang koin views (query string): Outlook · Terkuat · Tabel faktor */
   koin: [
@@ -341,9 +326,9 @@ export const HUB_TABS = {
 
 export type HubId = keyof typeof HUB_TABS
 
-/** Route-based hub (uji / hasil / paper) that owns a path, or null. Query-string hubs are never returned. */
+/** Route-based hub (uji / hasil) that owns a path, or null. Query-string hubs are never returned. */
 export function hubForPath(pathname: string): HubId | null {
-  for (const id of ['uji', 'hasil', 'paper'] as const) {
+  for (const id of ['uji', 'hasil'] as const) {
     if (HUB_TABS[id].some((t) => isNavItemActive(t, pathname))) return id
   }
   return null

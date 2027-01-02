@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/ui/status-pill'
 import { ProgressBar } from '@/components/ui/progress-bar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Term } from '@/components/ui/term'
+import { RAPOR_PATH, raporHref } from '@/lib/lab/rapor'
 import type { LabNotification } from '@/lib/api/types/report'
 import type { PaperSummary } from '@/components/home/logic'
 
@@ -89,7 +90,7 @@ export function PaperReportCard({
         <IconTitle icon={FileText} tone="lab" title={<span id="report-title">Laporan mingguan</span>} />
         {reportBlock}
         <div className="mt-auto">
-          <LinkRow href="/lab/report">Buka laporan</LinkRow>
+          <LinkRow href={RAPOR_PATH}>Buka rapor</LinkRow>
         </div>
       </Panel>
     )
@@ -129,7 +130,7 @@ export function PaperReportCard({
       )}
       {reportBlock}
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <LinkRow href="/lab/arena">Paper berjalan</LinkRow>
+        <LinkRow href={raporHref('paper')}>Rapor · Paper</LinkRow>
         {notifications.length > 0 && (
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Bell className="h-4 w-4" aria-hidden="true" />

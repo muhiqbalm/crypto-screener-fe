@@ -198,9 +198,9 @@ function notifications() {
   return {
     unread,
     items: [
-      { id: 3, type: 'paper', title: '4H-SOL-v1 menutup posisi LONG (−0.8%)', body: null, link: '/lab/arena', created_at: iso(50 * 60_000), read: unread < 2 },
+      { id: 3, type: 'paper', title: '4H-SOL-v1 menutup posisi LONG (−0.8%)', body: null, link: '/rapor?tab=paper', created_at: iso(50 * 60_000), read: unread < 2 },
       { id: 2, type: 'job', title: 'Uji jujur ETH 4h selesai: Lolos', body: null, link: '/lab/runs/12', created_at: iso(5 * H), read: unread < 1 },
-      { id: 1, type: 'report', title: 'Laporan minggu lalu sudah final', body: null, link: '/lab/report', created_at: iso(2 * 24 * H), read: true },
+      { id: 1, type: 'report', title: 'Laporan minggu lalu sudah final', body: null, link: '/rapor', created_at: iso(2 * 24 * H), read: true },
     ],
   }
 }

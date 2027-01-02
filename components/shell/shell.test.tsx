@@ -22,15 +22,27 @@ describe('HubTabs', () => {
     render(<HubTabs hub="koin" value="terkuat" label="Tampilan" />)
     expect(screen.getAllByRole('link', { current: 'page' })[0]).toHaveTextContent('Terkuat')
   })
+
+  it('has a quieter small size for a second level (Rapor → Paper)', () => {
+    mockPath = '/rapor'
+    render(<HubTabs hub="paper" size="sm" value="jurnal" label="Tampilan Paper" />)
+    const [current] = screen.getAllByRole('link', { current: 'page' })
+    expect(current).toHaveTextContent('Jurnal transaksi')
+    expect(current).toHaveAttribute('href', '/rapor?tab=paper&view=jurnal')
+    expect(current.className).not.toContain('bg-brand ')
+  })
 })
 
 describe('SidebarNav', () => {
   it('admin sees the 4 titled groups, Status bot under Hari ini, LIVE on real money', () => {
     mockPath = '/beranda'
     render(<SidebarNav isAdmin adminCheck="admin" />)
-    expect(screen.getAllByRole('link')).toHaveLength(13)
+    expect(screen.getAllByRole('link')).toHaveLength(11)
     expect(screen.getByText('LIVE')).toBeInTheDocument()
-    for (const g of ['Pasar', 'Chart & Strategi', 'Rapor', 'Akun']) expect(screen.getByText(g)).toBeInTheDocument()
+    for (const g of ['Pasar', 'Chart & Strategi', 'Akun']) expect(screen.getByText(g)).toBeInTheDocument()
+    // group title + its one item
+    expect(screen.getAllByText('Rapor')).toHaveLength(2)
+    expect(screen.getByRole('link', { name: 'Rapor' })).toHaveAttribute('href', '/rapor')
     expect(screen.getByRole('link', { name: 'Hari ini' })).toHaveAttribute('aria-current', 'page')
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'))
     expect(links.slice(0, 2)).toEqual(['/beranda', '/bot'])
@@ -41,7 +53,7 @@ describe('SidebarNav', () => {
     mockPath = '/beranda'
     render(<SidebarNav isAdmin={false} adminCheck="error" onRetryAdmin={() => {}} />)
     expect(screen.getAllByRole('link')).toHaveLength(7)
-    expect(screen.getByRole('link', { name: 'Laporan mingguan' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Rapor' })).toHaveAttribute('href', '/rapor')
     expect(screen.getByRole('link', { name: 'Chart' })).toHaveAttribute('href', '/chart')
     expect(screen.queryByRole('link', { name: 'Studio strategi' })).toBeNull()
     expect(screen.getByRole('status')).toHaveTextContent('tidak bisa dicek')

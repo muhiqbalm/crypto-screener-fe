@@ -36,7 +36,7 @@ describe('basket helpers', () => {
   it('parses ?basket= and builds the link', () => {
     expect(parseBasketParam('7')).toBe(7)
     expect([parseBasketParam(null), parseBasketParam('0'), parseBasketParam('x'), parseBasketParam('1e3')]).toEqual([null, null, null, null])
-    expect(basketHref(3)).toBe('/lab/arena?basket=3')
+    expect(basketHref(3)).toBe('/rapor?tab=paper&basket=3')
   })
 
   it('writes the pre-paper hint only for an unmirrored position from before paper, at the fill time in WIB', () => {

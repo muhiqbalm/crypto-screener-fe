@@ -193,7 +193,7 @@ function PresetSheet({
               {running ? (
                 <Button asChild size="sm">
                   <Link href={arenaHref(p.id)}>
-                    <PlayCircle aria-hidden="true" /> Lihat di Paper berjalan
+                    <PlayCircle aria-hidden="true" /> Lihat di Rapor
                   </Link>
                 </Button>
               ) : (
@@ -426,12 +426,12 @@ export function PresetsView() {
 
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-        <DeckCard hero fill icon={Layers} iconTone={heroTone} eyebrow={`${rows.length} preset`} className="col-span-2 lg:row-span-2">
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 xl:grid-cols-4">
+        <DeckCard hero fill icon={Layers} iconTone={heroTone} eyebrow={`${rows.length} preset`} className="col-span-2 xl:row-span-2">
           <p className="text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{answer}</p>
           <div className="mt-auto space-y-3 pt-6">
             <p className="text-[15px] text-muted-foreground">Lolos/Gagal = rapor saat disimpan. Paper dinilai setelah {reviewN} transaksi.</p>
-            {arenaQ.data?.rows.length ? <CardLink href="/lab/arena">Buka Paper berjalan</CardLink> : null}
+            {arenaQ.data?.rows.length ? <CardLink href={arenaHref()}>Lihat hasil paper di Rapor</CardLink> : null}
             {arenaQ.isError && <p className="text-[13px] text-warn">Status paper tidak tersedia saat ini.</p>}
           </div>
         </DeckCard>

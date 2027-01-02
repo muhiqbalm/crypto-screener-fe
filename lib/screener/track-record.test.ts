@@ -70,9 +70,9 @@ describe('tooltip line', () => {
 })
 
 describe('links', () => {
-  it('builds a filtered /lab/signals link that the page parses back', () => {
+  it('builds a filtered Rapor → Sinyal link that the page parses back', () => {
     const href = ledgerHref({ type: 'tier_c', direction: -1 }, ledgerSymbol('BTC/USDT:USDT'))
-    expect(href).toBe('/lab/signals?type=tier_c&split=1&symbol=BTCUSDT')
+    expect(href).toBe('/rapor?tab=sinyal&type=tier_c&split=1&symbol=BTCUSDT')
     const { filters, horizon } = filtersFromParams(new URLSearchParams(href.split('?')[1]))
     expect(filters).toEqual({ source: '', signal_type: 'tier_c', symbol: 'BTCUSDT', since: '', until: '', split: true })
     expect(horizon).toBe('1d')

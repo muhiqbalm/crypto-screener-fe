@@ -27,6 +27,7 @@ import { formatTime } from '@/lib/utils/time'
 import { notify } from '@/lib/utils/toast'
 import { cn } from '@/lib/utils/cn'
 import { relativeTime } from '@/lib/lab/form'
+import { jurnalHref } from '@/lib/lab/rapor'
 import {
   useCreateUniversalWatch,
   useDeleteUniversalWatch,
@@ -137,7 +138,7 @@ function WatchCard({ w }: { w: UniversalWatch }) {
             <>
               <div className="font-mono text-lg font-bold tabular-nums">{formatPrice(acct.equity)} <span className="text-2xs font-normal text-muted-foreground">USDT</span></div>
               <div className={cn('font-mono text-2xs', signClass(ret))}>{formatPercent(ret, 2)} sejak mulai · realized {formatScore(acct.realized_pnl, 2)}</div>
-              <Link href={`/journal?source=paper_auto&account_id=${encodeURIComponent(String(acct.id))}`} className="text-2xs underline text-muted-foreground">Lihat jurnal</Link>
+              <Link href={jurnalHref(acct.id)} className="text-2xs underline text-muted-foreground">Lihat jurnal</Link>
             </>
           ) : <p className="text-2xs text-muted-foreground">Tanpa akun paper (sinyal saja).</p>}
         </div>

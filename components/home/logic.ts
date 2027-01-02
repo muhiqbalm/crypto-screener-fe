@@ -13,6 +13,7 @@ import type { LabNotification, ReportWeek, WeeklyReport } from '@/lib/api/types/
 import type { AssetSummary, ScreenerResponse } from '@/lib/api/types/screener'
 import { coinHref } from '@/lib/nav'
 import { isRunning } from '@/lib/lab/arena'
+import { raporHref } from '@/lib/lab/rapor'
 import { coinOf, formatPct, formatPrice, formatRR } from '@/lib/utils/format'
 import { formatTime } from '@/lib/utils/time'
 
@@ -291,16 +292,16 @@ export function attentionItems(
       id: 'drift',
       level: 'penting',
       text: `Preset ${r.preset.label || r.preset.name} menyimpang dari hasil ujinya.`,
-      href: '/lab/arena',
-      linkLabel: 'Paper berjalan',
+      href: raporHref('paper'),
+      linkLabel: 'Rapor · Paper',
     })
   } else if (drifting.length > 1) {
     out.push({
       id: 'drift',
       level: 'penting',
       text: `${drifting.length} preset paper menyimpang dari hasil ujinya.`,
-      href: '/lab/arena',
-      linkLabel: 'Paper berjalan',
+      href: raporHref('paper'),
+      linkLabel: 'Rapor · Paper',
     })
   }
 
@@ -424,7 +425,7 @@ export function assistantSummary(p: {
   if (p.paper && p.paper.accounts > 0) {
     items.push({
       text: `Paper: ${p.paper.presets} preset berjalan, ${p.paper.ready} siap dinilai, ${p.paper.drifting} menyimpang.`,
-      href: '/lab/arena',
+      href: raporHref('paper'),
     })
   }
   return items

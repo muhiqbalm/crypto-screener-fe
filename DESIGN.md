@@ -67,13 +67,24 @@ CEO and a small team of traders, not quants: plain Indonesian, answer first.
 
 ## 2. Navigation & adding a page
 
-Menu (single source `lib/nav.ts`): logo → **Beranda**, cluster **Pasar**
-(Sentimen & berita → Arus besar → Peluang koin → Chart, the trader funnel),
-cluster **Bot & Strategi** with a LIVE group (Status bot, Saldo & posisi,
-Webhook) and a PAPER group (Uji strategi → Hasil uji → Preset → Paper
-berjalan → Rekam jejak sinyal → Laporan mingguan). Settings, theme, system
-status, notifications and logout live in the **User Hub** capsule (top
-right). Admin sees 14 items, other accounts 8. Max 3 clusters (team rule).
+Menu v3 (single source `lib/nav.ts`), grouped by the question a trader asks:
+logo → **Hari ini** (+ Status bot), **Pasar** (Sentimen & berita → Arus besar →
+Peluang koin), **Chart & Strategi** (Chart → Uji strategi → Hasil uji →
+Preset), **Rapor** (one page, three tabs) and **Akun** (Saldo & posisi, LIVE).
+Settings, theme, system status, notifications and logout live in the **User
+Hub** capsule (top right). Admin sees 11 items, other accounts 7. Every item
+has a `question`, printed on its page as "Halaman ini menjawab: …".
+
+Two pages are merged hubs. Their tabs live in the query string, so one address
+always opens the same view, and old addresses redirect to the right tab:
+
+- **Chart** `/chart` (ex Studio strategi): Strategi / Cari koin for everyone,
+  the Lab tab for admins.
+- **Rapor** `/rapor` (ex Laporan mingguan, Paper berjalan, Jurnal, Rekam jejak
+  sinyal): Minggu ini for everyone; `?tab=paper` (Klasemen, `&view=jurnal`) and
+  `?tab=sinyal` for admins. Build links with `raporHref()` / `jurnalHref()`
+  (`lib/lab/rapor.ts`), never by hand: a filter that rewrites the query string
+  must keep `tab=`.
 
 1. Create `app/(app)/<route>/page.tsx` (server component) and export
    `metadata = { title: 'Nama Halaman' }`. The layout adds ` · BMTM MoonTrade`.
@@ -83,7 +94,8 @@ right). Admin sees 14 items, other accounts 8. Max 3 clusters (team rule).
 3. Sub-pages are **hub tabs** (`HUB_TABS` in `lib/nav.ts`, max 3), rendered
    with `<HubTabs hub="hasil" label="Sub-menu Hasil uji" />`. Underline tabs
    on desktop, a full-width segmented control on phones. Query-string views
-   (`/koin?view=terkuat`) pass `value`.
+   (`/koin?view=terkuat`) pass `value`. A second level inside a tab uses
+   `size="sm"` (quieter); never go to a third.
 4. Build the page with the layout primitives:
 
 ```tsx
@@ -96,7 +108,7 @@ export default function Page() {
   return (
     <PageContainer>                     {/* width="narrow" | "default" | "wide" */}
       <PageHeader
-        eyebrow="Bot & Strategi"
+        eyebrow="Bot live · uang asli"
         title="Status bot"
         status={<StatusPill kind="live" />}
         description="Satu kalimat tentang isi halaman."

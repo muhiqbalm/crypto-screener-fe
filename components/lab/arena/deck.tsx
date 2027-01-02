@@ -101,20 +101,24 @@ export function DeckCard({
   id,
   children,
 }: DeckCardProps) {
+  // Container query, not a breakpoint: in a narrow card (two per row on phones, four per row on a
+  // small laptop) the icon moves above the title, so no word is broken in half beside it.
   const head = (Icon || title || eyebrow || action) && (
-    <div className="mb-4 flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        {Icon && (
-          <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border sm:h-10 sm:w-10', TINT[iconTone])}>
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </span>
-        )}
-        <div className="min-w-0">
-          {eyebrow && <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{eyebrow}</div>}
-          {title && <h3 className="text-base font-semibold leading-snug tracking-tight [overflow-wrap:anywhere] sm:text-[17px]">{title}</h3>}
+    <div className="@container mb-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col items-start gap-2 @[11rem]:flex-row @[11rem]:items-center @[11rem]:gap-3">
+          {Icon && (
+            <span className={cn('inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border sm:h-10 sm:w-10', TINT[iconTone])}>
+              <Icon className="h-5 w-5" aria-hidden="true" />
+            </span>
+          )}
+          <div className="min-w-0">
+            {eyebrow && <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">{eyebrow}</div>}
+            {title && <h3 className="text-base font-semibold leading-snug tracking-tight [overflow-wrap:anywhere] sm:text-[17px]">{title}</h3>}
+          </div>
         </div>
+        {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
       </div>
-      {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>
   )
   const inner = (

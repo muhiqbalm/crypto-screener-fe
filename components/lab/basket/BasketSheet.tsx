@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils/cn'
 import { formatCount, formatNumber, formatPct, formatPrice, formatUsdSigned, signClass } from '@/lib/utils/format'
 import { formatTime, formatTimeframe } from '@/lib/utils/time'
 import { exitReasonLabel } from '@/lib/lab/paper'
+import { jurnalHref } from '@/lib/lab/rapor'
 import { INVALID_REASON_COPY, OUTCOME_COPY, basketAnswer, fidelityText, prePaperHint, sizingText, skipReasonLabel, sortCoins } from '@/lib/lab/basket'
 import { useBasketDetail } from '@/lib/queries/basket'
 import type { BasketCheckpoint, BasketRow } from '@/lib/api/types/basket'
@@ -263,7 +264,7 @@ export function BasketSheet({ row, onClose }: { row: BasketRow | null; onClose: 
 
             {row.account && (
               <nav className="flex flex-wrap gap-2 border-t pt-4 text-[13px]" aria-label={`Tautan ${b.name}`}>
-                <Link href={`/journal?account_id=${row.account.id}`} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 hover:bg-accent">
+                <Link href={jurnalHref(row.account.id)} className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 hover:bg-accent">
                   <BookOpen className="h-4 w-4" aria-hidden="true" /> Jurnal akun basket
                 </Link>
               </nav>

@@ -2,6 +2,7 @@ import type { ArenaCurveSeries, ArenaReport, ArenaRow, CheckStatus, DriftCheck }
 import type { LabId } from '@/lib/api/types/lab'
 import type { NormalisedPoint } from '@/lib/lab/planning'
 import { exitReasonLabel } from '@/lib/lab/paper'
+import { jurnalHref, raporHref } from '@/lib/lab/rapor'
 
 export type ArenaGroupMode = 'all' | 'coin' | 'family'
 
@@ -132,7 +133,7 @@ export function lastActionLabel(a: ArenaRow['last_action']): string {
 
 export const arenaLinks = (r: ArenaRow) => ({
   preset: `/lab/presets#preset-${r.preset.id}`,
-  journal: `/journal?account_id=${r.account.id}`,
+  journal: jurnalHref(r.account.id),
   watch: `/chart?watch=${r.watch.id}`,
 })
 
@@ -270,7 +271,7 @@ export function presetStatus(
 // ── ?highlight=<presetId> ──────────────────────────────────────────────────
 
 /**
- * `/lab/arena?highlight=<presetId>` scrolls to that preset and marks it. Used by
+ * `/rapor?tab=paper&highlight=<presetId>` marks that preset. Used by
  * "Mulai paper" (Preset page) and "Simpan sebagai preset & mulai paper" (run detail).
  * Anything but a plain positive integer is ignored.
  */
@@ -281,7 +282,7 @@ export function parseHighlight(v: string | null | undefined): number | null {
 }
 
 export const arenaHref = (presetId?: LabId | null) =>
-  presetId === undefined || presetId === null ? '/lab/arena' : `/lab/arena?${HIGHLIGHT_PARAM}=${encodeURIComponent(String(presetId))}`
+  raporHref('paper', { [HIGHLIGHT_PARAM]: presetId })
 
 // ── strategy names (never show a raw template id) ──────────────────────────
 

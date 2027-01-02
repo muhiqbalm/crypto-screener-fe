@@ -37,7 +37,7 @@ export function SavePresetButton({ run }: { run: LabRunDetail }) {
       { runId: run.id, label, notes },
       {
         onSuccess: (p) => {
-          notify.success(`Preset ${p.name} tersimpan`, { description: 'Bisa dipakai di Uji strategi, Banyak koin dan Paper berjalan.' })
+          notify.success(`Preset ${p.name} tersimpan`, { description: 'Bisa dipakai di Uji strategi, Banyak koin dan paper.' })
           setOpen(false)
         },
         onError: (err) => notify.error('Gagal menyimpan preset', { description: apiErrorDetail(err) ?? undefined }),

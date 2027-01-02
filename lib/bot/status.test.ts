@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BotStatus } from '@/lib/api/types/bot'
 import type { LiveCheckReport, LiveCheckRow, LiveCheckStatus } from '@/lib/api/types/livecheck'
 import { BOT_ANSWER_TONE, BOT_STATUS_KIND, alertStatusLabel, botVerdict, liveAccounts, type VerdictInput } from './status'
@@ -181,6 +181,15 @@ describe('botVerdict', () => {
 })
 
 describe('defaults for other pages (Beranda)', () => {
+  // No clock is passed in, so the formatter reads the real one: pin it, or the
+  // expected text gains a year ("12 Nov 2026 …") every 1 January.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('formats times in WIB when no formatter is given, and skips the late check without a clock', () => {
     const v = botVerdict({
       live: report([row('tidak_terkirim', '2026-11-11T21:00:00Z')], { finished: '2026-11-01T00:00:00Z' }),

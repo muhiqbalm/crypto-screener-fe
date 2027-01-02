@@ -13,6 +13,12 @@ describe('legacy redirects', () => {
     expect(map['/lab/live-check']).toMatchObject({ destination: '/bot', permanent: false })
     // Studio strategi now lives in the Chart page (Strategi tab); ?symbol / ?tf pass through.
     expect(map['/studio']).toMatchObject({ destination: '/chart?tab=strategi', permanent: false })
+    // Laporan mingguan, Paper berjalan (+ Jurnal), Rekam jejak sinyal → tabs of Rapor; the filters
+    // (?week, ?highlight, ?basket, ?account_id, ?type…) pass through.
+    expect(map['/lab/report']).toMatchObject({ destination: '/rapor', permanent: false })
+    expect(map['/lab/arena']).toMatchObject({ destination: '/rapor?tab=paper', permanent: false })
+    expect(map['/lab/signals']).toMatchObject({ destination: '/rapor?tab=sinyal', permanent: false })
+    expect(map['/journal']).toMatchObject({ destination: '/rapor?tab=paper&view=jurnal', permanent: false })
     expect(list).toHaveLength(LEGACY_REDIRECTS.length)
   })
 
@@ -22,9 +28,9 @@ describe('legacy redirects', () => {
     for (const r of list) expect(sources.has(r.destination.split('?')[0])).toBe(false)
   })
 
-  it('keeps links that must stay (notifications, reports)', async () => {
+  it('keeps links that must stay (notifications, live pages)', async () => {
     const sources = new Set((await nextConfig.redirects!()).map((r) => r.source))
-    for (const keep of ['/lab', '/lab/runs/:id', '/lab/scan', '/lab/report', '/lab/signals', '/journal', '/balance', '/webhook', '/settings', '/chart']) {
+    for (const keep of ['/lab', '/lab/runs/:id', '/lab/scan', '/lab/presets', '/rapor', '/bot', '/balance', '/webhook', '/settings', '/chart']) {
       expect(sources.has(keep)).toBe(false)
     }
   })

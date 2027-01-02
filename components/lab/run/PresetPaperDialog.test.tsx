@@ -41,7 +41,7 @@ beforeEach(() => {
 })
 
 describe('Simpan sebagai preset & mulai paper (shared paper flow)', () => {
-  it('pre-fills a free label; default = new 10,000 USDT account sized like the test; lands on Paper berjalan', async () => {
+  it('pre-fills a free label; default = new 10,000 USDT account sized like the test; lands on Rapor → Paper', async () => {
     const onOpenChange = vi.fn()
     render(<PresetPaperDialog run={RUN} template={TEMPLATE} open onOpenChange={onOpenChange} />)
     expect(screen.getByLabelText('Label preset')).toHaveValue('Val2')
@@ -49,7 +49,7 @@ describe('Simpan sebagai preset & mulai paper (shared paper flow)', () => {
     expect(screen.getByLabelText('Saldo awal (USDT)')).toHaveValue('10000')
 
     fireEvent.click(screen.getByRole('button', { name: /^Simpan & mulai paper/ }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/lab/arena?highlight=77'))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/rapor?tab=paper&highlight=77'))
     expect(save).toHaveBeenCalledWith({ runId: 12, label: 'Val2' })
     expect(start).toHaveBeenCalledWith({ preset: { id: 77, name: '4H-ETH-Val2' }, sizing: { risk_pct: 100, leverage_max: 2 }, startingBalance: 10_000 })
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -68,7 +68,7 @@ describe('Simpan sebagai preset & mulai paper (shared paper flow)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Simpan & mulai paper/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Preset 4H-ETH-Val2 sudah tersimpan')
     fireEvent.click(screen.getByRole('button', { name: /^Mulai paper/ }))
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/lab/arena?highlight=77'))
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/rapor?tab=paper&highlight=77'))
     expect(save).toHaveBeenCalledTimes(1)
     expect(start).toHaveBeenCalledTimes(2)
   })

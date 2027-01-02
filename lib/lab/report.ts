@@ -1,4 +1,5 @@
 import type { BadgeProps } from '@/components/ui/badge'
+import { isAdminRaporHref, raporHref } from '@/lib/lab/rapor'
 import { formatCount, formatPct } from '@/lib/utils/format'
 import { MONTHS_ID, WEEKDAYS_ID, formatTime, toDate, wibParts } from '@/lib/utils/time'
 import type {
@@ -107,7 +108,7 @@ export const RUN_MODE_LABEL: Record<string, string> = {
 
 /** Pages the report links to. Old snapshots keep old hook titles/hrefs, so map by id. */
 export const HOOK_COPY: Record<string, { title: string; href: string; note: string; adminOnly: boolean }> = {
-  arena: { title: 'Paper berjalan', href: '/lab/arena', note: 'Semua preset simulasi berdampingan.', adminOnly: true },
+  arena: { title: 'Klasemen paper', href: raporHref('paper'), note: 'Semua preset simulasi berdampingan.', adminOnly: true },
   live_check: { title: 'Status bot', href: '/bot', note: 'Apakah bot live mengikuti strategi acuannya.', adminOnly: true },
   outlook: { title: 'Peluang koin', href: '/koin', note: 'Arah dan rencana transaksi per koin.', adminOnly: false },
 }
@@ -141,7 +142,8 @@ export interface Finding {
 }
 
 const ADMIN_PREFIXES = ['/lab', '/journal', '/bot']
-export const isAdminHref = (href: string) => ADMIN_PREFIXES.some((p) => href === p || href.startsWith(`${p}/`) || href.startsWith(`${p}?`) || href.startsWith(`${p}#`))
+export const isAdminHref = (href: string) =>
+  isAdminRaporHref(href) || ADMIN_PREFIXES.some((p) => href === p || href.startsWith(`${p}/`) || href.startsWith(`${p}?`) || href.startsWith(`${p}#`))
 
 /**
  * Top findings of a weekly report, problems first. Everything comes from the report JSON
@@ -211,7 +213,7 @@ export function topFindings(r: WeeklyReport, opts: { isAdmin: boolean; max?: num
       ? `${reached} preset sudah mencapai ${target} transaksi.`
       : `Belum ada yang mencapai ${target} transaksi (terbanyak ${most}/${target}).`
     out.push({
-      key: 'paper', tone: 'info', weight: 60, href: '/lab/arena', linkLabel: 'Paper berjalan',
+      key: 'paper', tone: 'info', weight: 60, href: raporHref('paper'), linkLabel: 'Lihat tab Paper',
       text: `Paper: ${count(paper.trades_week)} transaksi minggu ini${bw.length ? `; ${bw.join(', ')}` : ''}. ${progress}`,
     })
   }
@@ -224,12 +226,12 @@ export function topFindings(r: WeeklyReport, opts: { isAdmin: boolean; max?: num
     if (t > 0 || neg > 0 || mkt > 0) {
       const searah = mkt > 0 ? `, ${mkt} hanya searah pasar (belum terbukti dibanding BTC)` : ''
       out.push({
-        key: 'ledger', tone: t > 0 ? 'baik' : 'perlu_dicek', weight: t > 0 ? 55 : 58, href: '/lab/signals', linkLabel: 'Rekam jejak sinyal',
+        key: 'ledger', tone: t > 0 ? 'baik' : 'perlu_dicek', weight: t > 0 ? 55 : 58, href: raporHref('sinyal'), linkLabel: 'Lihat tab Sinyal',
         text: `Rekam jejak sinyal: ${t} jenis sinyal terbukti${searah} dan ${neg} negatif minggu ini (dicek setelah 1 hari, sebelum biaya).`,
       })
     } else {
       out.push({
-        key: 'ledger', tone: 'info', weight: 20, href: '/lab/signals', linkLabel: 'Rekam jejak sinyal',
+        key: 'ledger', tone: 'info', weight: 20, href: raporHref('sinyal'), linkLabel: 'Lihat tab Sinyal',
         text: `Rekam jejak sinyal: belum ada jenis sinyal yang terbukti minggu ini (${count(led.signals_week)} sinyal tercatat).`,
       })
     }

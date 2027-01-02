@@ -1,6 +1,6 @@
 /*
- * Print / "Simpan PDF" for /lab/report only. Every rule is gated on the report
- * marker ([data-report-print]) so this sheet (Next keeps imported global CSS after
+ * Print / "Simpan PDF" for Rapor → Minggu ini only. Every rule is gated on the
+ * report marker ([data-report-print]) so this sheet (Next keeps imported global CSS after
  * navigation) never affects other pages. Forces the light palette on paper.
  */
 @media print {
@@ -18,11 +18,12 @@
     --color-info: #1d5fa8;
     --color-warn: #8a5a00;
     --color-lab: #5b2bb5;
-    color-scheme: light;
+    /* !important: the theme switcher sets color-scheme inline, and a dark scheme paints the
+       @page margins black, so the PDF came out with a dark frame. */
+    color-scheme: light !important;
   }
   body:has([data-report-print]) aside,
-  body:has([data-report-print]) header.sticky,
-  body:has([data-report-print]) nav[aria-label='Navigasi Lab'] {
+  body:has([data-report-print]) header.sticky {
     display: none !important;
   }
   body:has([data-report-print]) .lg\:pl-sidebar {

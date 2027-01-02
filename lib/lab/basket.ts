@@ -8,6 +8,7 @@ import type {
   BasketRow,
   BasketSizing,
 } from '@/lib/api/types/basket'
+import { raporHref } from '@/lib/lab/rapor'
 import { formatCount, formatNumber, formatPct } from '@/lib/utils/format'
 import { formatTime, timeframeMs } from '@/lib/utils/time'
 
@@ -20,14 +21,14 @@ import { formatTime, timeframeMs } from '@/lib/utils/time'
 
 export type BasketTone = 'bullish' | 'bearish' | 'warn' | 'info' | 'lab' | 'muted'
 
-/** `/lab/arena?basket=<id>` opens that basket's sheet (links from the bell and the Preset page). */
+/** `/rapor?tab=paper&basket=<id>` opens that basket's sheet (links from the bell and the Preset page). */
 export const BASKET_PARAM = 'basket'
 
 export function parseBasketParam(v: string | null | undefined): number | null {
   return v && /^\d{1,9}$/.test(v) && Number(v) > 0 ? Number(v) : null
 }
 
-export const basketHref = (id: number) => `/lab/arena?${BASKET_PARAM}=${encodeURIComponent(String(id))}`
+export const basketHref = (id: number) => raporHref('paper', { [BASKET_PARAM]: id })
 
 export const OUTCOME_COPY: Record<BasketOutcome, { label: string; tone: BasketTone; hint: string }> = {
   BELUM: { label: 'Mengumpulkan data', tone: 'muted', hint: 'Belum waktunya dinilai: syarat checkpoint belum terpenuhi.' },
