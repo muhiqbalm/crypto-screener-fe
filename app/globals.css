@@ -2,9 +2,10 @@
 @plugin "tailwindcss-animate";
 
 /* ============================================================
-   BMTM design tokens v2 (Tailwind v4 @theme): "like a presentation deck".
-   Dark (night navy, docs/bmtm-briefing.html) is the default; `html.light`
-   overrides below. Big type, airy cards, strong semantic colour.
+   BMTM design tokens v3 (Tailwind v4 @theme): calm surfaces, one accent.
+   Dark (teal-black with a mint accent, after Hyperliquid) is the default;
+   `html.light` (white with a blue accent) overrides below. Green and red are
+   only for up/down and profit/loss. No glow, no gradients, no shouting caps.
    Components never use raw palette colours, only these tokens.
    See DESIGN.md.
    ============================================================ */
@@ -16,8 +17,8 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* --- Type scale (bigger than Tailwind's default; nothing below 12px,
-     12px only for uppercase labels) --- */
-  --text-3xs: 0.75rem;             /* 12px: uppercase labels only */
+     12px only for short marks: LIVE / PAPER, counters) --- */
+  --text-3xs: 0.75rem;             /* 12px: pills and counters only */
   --text-3xs--line-height: 1rem;
   --text-2xs: 0.8125rem;           /* 13px: the smallest body text */
   --text-2xs--line-height: 1.15rem;
@@ -42,48 +43,59 @@
   --text-6xl: 3.5rem;              /* 56px: hero numbers */
   --text-6xl--line-height: 1;
 
-  /* --- Market direction --- */
-  --color-bullish:            #3ccf7f;
-  --color-bullish-foreground: #04210f;
-  --color-bearish:            #ff6464;
-  --color-bearish-foreground: #2a0505;
+  /* --- Market direction (text). Greener than the mint accent on purpose: profit must
+     never look like "selected". Bars and dots use the -fill steps below. --- */
+  --color-bullish:            #34c17c;
+  --color-bullish-foreground: #03200f;
+  --color-bearish:            #f47b88;
+  --color-bearish-foreground: #2a0508;
 
   /* --- Semantic accents --- */
-  --color-brand:              #5b8cff;   /* moonlight blue: identity, active, focus */
-  --color-brand-foreground:   #06122b;   /* dark text on the blue fill: 5.9:1 (white was 3.2:1) */
-  --color-info:               #78a6ff;   /* links, information */
-  --color-warn:               #f4ad42;   /* look at this */
-  --color-lab:                #a78bfa;   /* simulation / paper */
-  --color-faint:              #7d8aa6;   /* faintest text (meta, sidebar group labels): 5.5:1 on the sidebar */
+  --color-brand:              #50d2c1;   /* mint: identity, active, focus, the main button */
+  --color-brand-foreground:   #04201b;   /* dark text on the mint fill: 9.2:1 */
+  --color-info:               #63d8c9;   /* links, information, text of a selected pill */
+  --color-warn:               #e6b555;   /* look at this */
+  --color-lab:                #63d8c9;   /* simulation / paper: same hue, the word carries it */
+  --color-faint:              #8b9e9e;   /* faintest text (meta, sidebar group labels) */
 
-  /* --- Surfaces (night navy) --- */
-  --color-background:          #0a1120;
-  --color-foreground:          #e9eef8;
-  --color-card:                #0f182b;
-  --color-card-foreground:     #e9eef8;
-  --color-popover:             #121d33;
-  --color-popover-foreground:  #e9eef8;
-  --color-sidebar:             #080f1d;
-  --color-primary:             #5b8cff;
-  --color-primary-foreground:  #06122b;
-  --color-secondary:           #142039;
-  --color-secondary-foreground: #e9eef8;
-  --color-muted:               #142039;
-  --color-muted-foreground:    #8f9bb3;
-  --color-accent:              #17233f;
-  --color-accent-foreground:   #e9eef8;
-  --color-destructive:         #ff6464;
-  --color-destructive-foreground: #2a0505;
-  --color-border:              #22304d;
-  --color-input:               #2c3b5c;
-  --color-ring:                rgb(91 140 255 / 65%);
+  /* --- Fills: bars, dots, rings, gauges (3:1 is enough, so they may be stronger than text) --- */
+  --color-bullish-fill:       #2bb07a;
+  --color-bearish-fill:       #ea5b66;
+  --color-warn-fill:          #e6b555;
 
-  /* --- Radius: cards rounded-3xl, pills/buttons rounded-full --- */
-  --radius: 0.75rem;
+  /* --- Surfaces (teal-black) --- */
+  --color-background:          #0b1316;
+  --color-foreground:          #f1f7f6;
+  --color-card:                #111c20;
+  --color-card-foreground:     #f1f7f6;
+  --color-popover:             #17252a;
+  --color-popover-foreground:  #f1f7f6;
+  --color-sidebar:             #0b1316;
+  --color-primary:             #50d2c1;
+  --color-primary-foreground:  #04201b;
+  --color-secondary:           #1b2a2f;
+  --color-secondary-foreground: #f1f7f6;
+  --color-muted:               #1b2a2f;
+  --color-muted-foreground:    #a1b3b2;
+  --color-accent:              #22343a;
+  --color-accent-foreground:   #f1f7f6;
+  --color-destructive:         #f47b88;
+  --color-destructive-foreground: #2a0508;
+  --color-border:              #22343a;
+  --color-input:               #35494f;
+  --color-ring:                rgb(80 210 193 / 65%);
+  /* Border of the one key card on a page (HeroCard, AnswerCard). */
+  --color-edge:                color-mix(in oklab, var(--color-brand) 30%, var(--color-border));
+
+  /* --- Radius: cards rounded-3xl (16px), tiles inside a card 2xl (14px) or xl (12px),
+     pills and buttons rounded-full --- */
+  --radius: 0.625rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1rem;
 
   /* --- Layout --- */
   --spacing-sidebar: 16.5rem;
@@ -105,48 +117,56 @@
 /* Card padding (components/ui/card.tsx): 20px on phones, 24px from 640px.
    A variable rather than sm: classes, so a card's own p-0 / pt-6 / pb-2
    still wins at every width. */
-:root { --card-pad: 1.25rem; }
+:root {
+  --card-pad: 1.25rem;
+  --lift-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.6);
+}
+:root.light { --lift-shadow: 0 14px 30px -20px rgb(18 18 23 / 0.28); }
 @media (min-width: 40rem) {
   :root { --card-pad: 1.5rem; }
 }
 
 /* ============================================================
-   Light theme (menu: Tema terang). Every accent darkened for
+   Light theme (sun / moon button in the top bar). Every accent darkened for
    >= 4.5:1 as text on its own 15% chip tint over the page background
    (audit 2026-11-13 P10), which is stricter than on plain white.
    ============================================================ */
 :root.light {
-  --color-background:          #f4f6fb;
-  --color-foreground:          #0e1628;
+  --color-background:          #f6f6f8;
+  --color-foreground:          #121217;
   --color-card:                #ffffff;
-  --color-card-foreground:     #0e1628;
+  --color-card-foreground:     #121217;
   --color-popover:             #ffffff;
-  --color-popover-foreground:  #0e1628;
-  --color-sidebar:             #eef2f9;
-  --color-primary:             #2a55d6;
+  --color-popover-foreground:  #121217;
+  --color-sidebar:             #ffffff;
+  --color-primary:             #2b55f0;
   --color-primary-foreground:  #ffffff;
-  --color-secondary:           #edf1f8;
-  --color-secondary-foreground: #0e1628;
-  --color-muted:               #edf1f8;
-  --color-muted-foreground:    #55607a;
-  --color-accent:              #e5ebf6;
-  --color-accent-foreground:   #0e1628;
-  --color-destructive:         #b02525;
+  --color-secondary:           #f0f0f4;
+  --color-secondary-foreground: #121217;
+  --color-muted:               #f0f0f4;
+  --color-muted-foreground:    #5a5c69;
+  --color-accent:              #ebebf0;
+  --color-accent-foreground:   #121217;
+  --color-destructive:         #b91f2a;
   --color-destructive-foreground: #ffffff;
-  --color-border:              #dbe2ee;
-  --color-input:               #cdd6e6;
-  --color-ring:                rgb(42 85 214 / 55%);
-  --color-faint:               #5d6881;
+  --color-border:              #e3e3ea;
+  --color-input:               #d2d3dc;
+  --color-ring:                rgb(43 85 240 / 50%);
+  --color-faint:               #696b78;
 
-  --color-bullish:            #0d6b3b;
+  --color-bullish:            #046e4b;
   --color-bullish-foreground: #ffffff;
-  --color-bearish:            #b02525;
+  --color-bearish:            #b91f2a;
   --color-bearish-foreground: #ffffff;
-  --color-brand:              #2a55d6;
+  --color-brand:              #2b55f0;
   --color-brand-foreground:   #ffffff;
-  --color-info:               #2456c4;
-  --color-warn:               #874e00;
-  --color-lab:                #5f3ecb;
+  --color-info:               #2349d6;
+  --color-warn:               #9a5200;
+  --color-lab:                #2349d6;
+
+  --color-bullish-fill:       #12a67c;
+  --color-bearish-fill:       #e5484d;
+  --color-warn-fill:          #eea02e;
 }
 
 /* ============================================================
@@ -165,63 +185,30 @@
   letter-spacing: -0.02em;
 }
 
-/* Small uppercase label above values / sections (12px + tracking). */
+/* Small label above values / sections: sentence case, never caps. */
 @utility eyebrow {
   font-family: var(--font-sans);
-  font-size: var(--text-3xs);
-  line-height: var(--text-3xs--line-height);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  font-weight: 500;
   color: var(--color-muted-foreground);
 }
 
-/* Section kicker like the deck: accent-coloured uppercase label. */
+/* Section name above a page title: same size, accent colour. */
 @utility kicker {
   font-family: var(--font-sans);
-  font-size: var(--text-3xs);
-  line-height: var(--text-3xs--line-height);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-brand);
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  font-weight: 600;
+  color: var(--color-info);
 }
 
-/* Thin gradient border (blue → violet → green) for hero cards. Works on
-   transparent / glass backgrounds (mask, not background-clip). */
-@utility ring-gradient {
-  position: relative;
-  isolation: isolate;
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    padding: 1px;
-    border-radius: inherit;
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--color-brand) 90%, transparent),
-      color-mix(in oklab, var(--color-lab) 70%, transparent) 45%,
-      color-mix(in oklab, var(--color-bullish) 45%, transparent)
-    );
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-}
-
-/* Glass panel: hero cards only. */
-@utility glass {
-  background-color: color-mix(in oklab, var(--color-card) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-}
-
-/* Soft glow behind a key number (uses the element's text colour). */
-@utility text-glow {
-  text-shadow: 0 0 28px color-mix(in oklab, currentColor 45%, transparent);
+/* Selected pill (tabs, timeframes, coins): tinted. The solid accent is kept for the one
+   main action on a page. */
+@utility pill-on {
+  background-color: color-mix(in oklab, var(--color-brand) 13%, var(--color-card));
+  color: var(--color-info);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-brand) 30%, transparent);
 }
 
 /* Hover lift for clickable cards. */
@@ -229,7 +216,7 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   &:hover {
     transform: translateY(-2px);
-    box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.6);
+    box-shadow: var(--lift-shadow);
   }
 }
 

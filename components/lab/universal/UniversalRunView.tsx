@@ -85,7 +85,7 @@ function Benchmarks({ run }: { run: LabRunDetail }) {
       <div className="-mx-4 overflow-x-auto sm:mx-0 sm:rounded-lg sm:border sm:border-border/60">
         <table className="w-full min-w-[480px] text-sm">
           <thead className="border-b border-border/60 bg-muted/30">
-            <tr>{['', 'Hasil bersih (seluruh)', 'Turun terdalam (seluruh)', 'Hasil bersih (data baru)', 'Turun terdalam (data baru)'].map((h, i) => <th key={i} className={cn('px-3 py-2 text-3xs font-medium uppercase tracking-wide text-muted-foreground', i ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
+            <tr>{['', 'Hasil bersih (seluruh)', 'Turun terdalam (seluruh)', 'Hasil bersih (data baru)', 'Turun terdalam (data baru)'].map((h, i) => <th key={i} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-border/50">
             {rows.map(([label, f, h]) => (
@@ -117,7 +117,7 @@ function Robustness({ run }: { run: LabRunDetail }) {
           <div className="-mx-4 overflow-x-auto sm:mx-0 sm:rounded-lg sm:border sm:border-border/60">
             <table className="w-full min-w-[420px] text-sm">
               <thead className="border-b border-border/60 bg-muted/30">
-                <tr>{['Jendela uji', 'Hasil bersih', 'Turun terdalam', 'PF', 'Transaksi'].map((h, i) => <th key={h} className={cn('px-3 py-2 text-3xs font-medium uppercase tracking-wide text-muted-foreground', i ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
+                <tr>{['Jendela uji', 'Hasil bersih', 'Turun terdalam', 'PF', 'Transaksi'].map((h, i) => <th key={h} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
               </thead>
               <tbody className="divide-y divide-border/50">
                 {(wf.folds ?? []).map((f) => (
@@ -160,7 +160,7 @@ function ContribTable({ rows }: { rows: UniversalContribRow[] }) {
     <div className="-mx-4 max-h-[520px] overflow-auto sm:mx-0 sm:rounded-lg sm:border sm:border-border/60">
       <table className="w-full min-w-[560px] text-sm">
         <thead className="sticky top-0 border-b border-border/60 bg-card">
-          <tr>{['Koin', 'Untung/rugi (USDT)', '', 'Transaksi', 'Persen menang', 'Biaya', 'Funding'].map((h, i) => <th key={i} className={cn('px-3 py-2 text-3xs font-medium uppercase tracking-wide text-muted-foreground', i === 0 || i === 2 ? 'text-left' : 'text-right')}>{h}</th>)}</tr>
+          <tr>{['Koin', 'Untung/rugi (USDT)', '', 'Transaksi', 'Persen menang', 'Biaya', 'Funding'].map((h, i) => <th key={i} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i === 0 || i === 2 ? 'text-left' : 'text-right')}>{h}</th>)}</tr>
         </thead>
         <tbody className="divide-y divide-border/50">
           {rows.map((r) => (
@@ -169,7 +169,7 @@ function ContribTable({ rows }: { rows: UniversalContribRow[] }) {
               <td className={cn('px-3 py-1.5 text-right font-mono text-2xs tabular-nums', signClass(r.pnl))}>{formatScore(r.pnl, 0)}</td>
               <td className="w-32 px-3 py-1.5">
                 <div className="h-2 rounded-full bg-muted">
-                  <div className={cn('h-2 rounded-full', (r.pnl ?? 0) >= 0 ? 'bg-bullish' : 'bg-bearish')} style={{ width: `${(Math.abs(r.pnl ?? 0) / max) * 100}%` }} />
+                  <div className={cn('h-2 rounded-full', (r.pnl ?? 0) >= 0 ? 'bg-bullish-fill' : 'bg-bearish-fill')} style={{ width: `${(Math.abs(r.pnl ?? 0) / max) * 100}%` }} />
                 </div>
               </td>
               <td className="px-3 py-1.5 text-right font-mono text-2xs">{r.trades}</td>
@@ -212,13 +212,13 @@ function Trades({ run, enabled }: { run: LabRunDetail; enabled: boolean }) {
         <div className="-mx-4 max-h-[480px] overflow-auto sm:mx-0 sm:rounded-lg sm:border sm:border-border/60">
           <table className="w-full min-w-[680px] text-sm">
             <thead className="sticky top-0 border-b border-border/60 bg-card">
-              <tr>{['Koin', 'Arah', 'Masuk', 'Keluar', 'Harga masuk', 'Harga keluar', 'Untung/rugi', '% modal'].map((h, i) => <th key={h} className={cn('px-3 py-2 text-3xs font-medium uppercase tracking-wide text-muted-foreground', i >= 4 ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
+              <tr>{['Koin', 'Arah', 'Masuk', 'Keluar', 'Harga masuk', 'Harga keluar', 'Untung/rugi', '% modal'].map((h, i) => <th key={h} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i >= 4 ? 'text-right' : 'text-left')}>{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border/50">
               {trades.map((t, i) => (
                 <tr key={`${t.symbol}-${t.entry_time}-${i}`}>
                   <td className="px-3 py-1.5 font-mono text-2xs font-semibold">{(t.symbol ?? '').replace(/USDT$/, '') || '—'}</td>
-                  <td className={cn('px-3 py-1.5 text-2xs font-bold uppercase', t.side === 'long' ? 'text-bullish' : 'text-bearish')}>{t.side}</td>
+                  <td className={cn('px-3 py-1.5 text-2xs font-bold capitalize', t.side === 'long' ? 'text-bullish' : 'text-bearish')}>{t.side}</td>
                   <td className="whitespace-nowrap px-3 py-1.5 font-mono text-2xs">{formatTime(t.entry_time, { year: true })}</td>
                   <td className="whitespace-nowrap px-3 py-1.5 font-mono text-2xs text-muted-foreground">{t.exit_reason === 'open_at_end' ? 'masih terbuka' : formatTime(t.exit_time, { year: true })}</td>
                   <td className="px-3 py-1.5 text-right font-mono text-2xs">{formatPrice(t.entry_price)}</td>

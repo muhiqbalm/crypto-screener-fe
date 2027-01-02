@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { Activity } from 'lucide-react'
 import { CoinAvatar, coinHue, coinInitials } from './coin-avatar'
+import { COIN_LOGOS } from './coin-logos'
 import { ConfidenceDots } from './confidence-dots'
 import { ProgressBar } from './progress-bar'
 import { Donut } from './donut'
@@ -17,13 +19,21 @@ import { StatusPill } from './status-pill'
 import { signTone } from './tone'
 
 describe('v2 building blocks', () => {
+  it('CoinAvatar: real logo for known coins, and every listed logo has its file', () => {
+    const { container } = render(<CoinAvatar symbol="1000PEPEUSDT" />)
+    expect(container.textContent).toBe('')
+    expect(container.firstElementChild).toHaveStyle({ backgroundImage: 'url(/coins/PEPE.svg)' })
+    for (const coin of COIN_LOGOS) expect(existsSync(`public/coins/${coin}.svg`), coin).toBe(true)
+  })
+
   it('CoinAvatar: stable colour and initials per coin', () => {
     expect(coinHue('ETH')).toBe(coinHue('ETH'))
     expect(coinHue('ETH')).not.toBe(coinHue('BTC'))
     expect(coinInitials('1000PEPE')).toBe('PEPE')
     expect(coinInitials('ETH')).toBe('ETH')
-    const { container } = render(<CoinAvatar symbol="ETHUSDT" />)
-    expect(container.textContent).toBe('ETH')
+    // no logo file → initials
+    const { container } = render(<CoinAvatar symbol="ZZZUSDT" />)
+    expect(container.textContent).toBe('ZZZ')
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
   })
 
@@ -72,13 +82,13 @@ describe('v2 building blocks', () => {
   it('cards and helpers render', () => {
     render(
       <BentoGrid>
-        <HeroCard span={2} glow="bullish" aria-label="hero">
+        <HeroCard span={2} aria-label="hero">
           <IconTitle icon={Activity} title="Bot live" />
         </HeroCard>
         <Panel aria-label="panel">isi</Panel>
       </BentoGrid>,
     )
-    expect(screen.getByRole('region', { name: 'hero' })).toHaveClass('ring-gradient')
+    expect(screen.getByRole('region', { name: 'hero' })).toHaveClass('border-edge')
     expect(screen.getByRole('heading', { name: 'Bot live' })).toBeInTheDocument()
     render(<LiveDot label="live" />)
     expect(screen.getByText('live')).toHaveClass('sr-only')

@@ -9,15 +9,15 @@ import { axisPrice, chartTickLabel, chartTimeLabel, toChartTime } from '@/lib/ch
 import { isHistogramLine, linePoints, lineRuns, type LowerGroup } from '@/lib/studio/overlays'
 import { withAlpha } from './primitives'
 
-/**
- * Overlay line colours (same family as the Lab equity palette, readable on both
- * themes). Amber first: sky blue is the default drawing colour.
- */
-export const LINE_COLORS = ['#f59e0b', '#a78bfa', '#2dd4bf', '#f472b6', '#facc15', '#38bdf8']
-
-/** Monospace on the canvas (CSS variables do not resolve there), so axis widths line up between panes. */
-export const CHART_FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
 export const FIGURE_SPACE = '\u2007'
+/**
+ * Width every price axis reserves per character (12px system font), plus its padding. Digits in
+ * the system font are not all equally wide, so without a shared minimum the panes under the
+ * main chart would end a few pixels apart and their bars would not line up.
+ */
+const AXIS_CHAR_PX = 7.6
+const AXIS_PAD_PX = 18
+export const axisMinWidth = (labelLen: number) => Math.ceil(labelLen * AXIS_CHAR_PX + AXIS_PAD_PX)
 
 /**
  * Common options of a main / lower-pane chart: transparent background, WIB
@@ -32,7 +32,7 @@ export function baseChartOptions(theme: ChartTheme, opts: { daily: () => boolean
     layout: {
       background: { type: ColorType.Solid, color: 'transparent' },
       textColor: theme.text,
-      fontFamily: CHART_FONT,
+      fontFamily: theme.fontFamily,
       fontSize: 12,
     },
     grid: { vertLines: { color: theme.grid }, horzLines: { color: theme.grid } },
@@ -41,7 +41,7 @@ export function baseChartOptions(theme: ChartTheme, opts: { daily: () => boolean
       vertLine: { color: theme.crosshair, labelBackgroundColor: theme.labelBg },
       horzLine: { color: theme.crosshair, labelBackgroundColor: theme.labelBg },
     },
-    rightPriceScale: { borderColor: theme.border },
+    rightPriceScale: { borderColor: theme.border, minimumWidth: axisMinWidth(typeof len === 'function' ? len() : len) },
     localization: {
       timeFormatter: (t: Time) => `${chartTimeLabel(Number(t), opts.daily())} WIB`,
       priceFormatter: (v: number) => pad(axisPrice(v)),
@@ -69,10 +69,10 @@ export function axisLabelLength(prices: readonly number[], lowerValues: readonly
 }
 
 /** Supertrend "naik" / "turun" (and other up/down pairs) take the candle colours; the rest the palette. */
-export function lineColor(line: StudioLine, index: number, up: string, down: string): string {
-  if (/\b(naik|bullish|up)\b/i.test(line.label)) return up
-  if (/\b(turun|bearish|down)\b/i.test(line.label)) return down
-  return LINE_COLORS[index % LINE_COLORS.length]
+export function lineColor(line: StudioLine, index: number, theme: ChartTheme): string {
+  if (/\b(naik|bullish|up)\b/i.test(line.label)) return theme.up
+  if (/\b(turun|bearish|down)\b/i.test(line.label)) return theme.down
+  return theme.lines[index % theme.lines.length]
 }
 
 /** One line series per contiguous stretch (4.2 draws straight across whitespace). */

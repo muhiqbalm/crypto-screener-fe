@@ -34,7 +34,7 @@ export function LeanHero({
   const st = lean ? LEAN_STYLE[lean] : null
   const longPct = avgLong === null ? null : Math.min(100, Math.max(0, avgLong))
   return (
-    <HeroCard glow={st?.tone ?? 'info'} className={`flex flex-col ${className ?? ''}`} aria-label="Trader besar condong ke mana?">
+    <HeroCard className={`flex flex-col ${className ?? ''}`} aria-label="Trader besar condong ke mana?">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconChip icon={Users} tone="info" />
@@ -56,7 +56,7 @@ export function LeanHero({
         <div className="flex flex-1 flex-col justify-center gap-5 py-5">
           <div className="flex items-end justify-between gap-4">
             <div>
-              <p className="num display text-5xl font-extrabold leading-none text-bullish text-glow sm:text-6xl">{formatNumber(longPct, { digits: 0 })}%</p>
+              <p className="num display text-5xl font-extrabold leading-none text-bullish sm:text-6xl">{formatNumber(longPct, { digits: 0 })}%</p>
               <p className="mt-1.5 text-base font-semibold text-bullish">long</p>
             </div>
             <div className="text-right">
@@ -65,8 +65,8 @@ export function LeanHero({
             </div>
           </div>
           <div className="relative pt-1" role="img" aria-label={`Rata-rata ${formatNumber(longPct, { digits: 1 })}% posisi long, ${formatNumber(100 - longPct, { digits: 1 })}% short`}>
-            <div className="flex h-5 w-full overflow-hidden rounded-full bg-bearish/75">
-              <div className="h-full rounded-l-full bg-bullish transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${longPct}%` }} />
+            <div className="flex h-5 w-full overflow-hidden rounded-full bg-bearish-fill">
+              <div className="h-full rounded-l-full bg-bullish-fill transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${longPct}%` }} />
             </div>
             {/* the "seimbang" band */}
             <div

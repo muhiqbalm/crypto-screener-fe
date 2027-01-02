@@ -141,7 +141,7 @@ function DeleteDialog({ preset, running, onClose }: { preset: LabPreset; running
 function Metric({ label, value, className }: { label: React.ReactNode; value: React.ReactNode; className?: string }) {
   return (
     <div className="min-w-0 rounded-lg border bg-card p-2.5">
-      <div className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[13px] font-medium text-muted-foreground">{label}</div>
       <div className={cn('num mt-0.5 text-sm font-semibold', className)}>{value}</div>
     </div>
   )
@@ -467,7 +467,7 @@ export function PresetsView() {
               )}
             >
               {f.label}
-              <span className="tabular-nums opacity-70">{count}</span>
+              <span className="font-normal tabular-nums">{count}</span>
             </button>
           )
         })}

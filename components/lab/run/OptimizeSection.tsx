@@ -80,7 +80,7 @@ export function OptimizeSection({ run, template }: { run: LabRunDetail; template
                 <thead className="border-b border-border bg-muted/30">
                   <tr>
                     {['Parameter', 'Terbaik', `${ok} teratas`, 'Stabil di riset'].map((h, i) => (
-                      <th key={h} className={cn('px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground', i === 0 ? 'text-left' : 'text-right')}>{h}</th>
+                      <th key={h} className={cn('px-4 py-3 text-xs font-medium text-muted-foreground', i === 0 ? 'text-left' : 'text-right')}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -125,7 +125,7 @@ export function OptimizeSection({ run, template }: { run: LabRunDetail; template
                 <thead className="border-b border-border bg-muted/30">
                   <tr>
                     {['#', 'Parameter', 'Hasil bersih', 'PF', 'Turun terdalam', 'Transaksi', 'Waktu untung', ''].map((h, i) => (
-                      <th key={h || i} className={cn('px-3 py-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground', i >= 2 && i < 7 ? 'text-right' : 'text-left')}>
+                      <th key={h || i} className={cn('px-3 py-2 text-2xs font-medium text-muted-foreground', i >= 2 && i < 7 ? 'text-right' : 'text-left')}>
                         {h}
                       </th>
                     ))}

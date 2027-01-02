@@ -152,7 +152,7 @@ function Decision({ d }: { d: OutlookDetail }) {
   const p = d.peluang
   const note = liveNote(d)
   return (
-    <HeroCard glow={side === 'long' ? 'bullish' : side === 'short' ? 'bearish' : 'brand'}>
+    <HeroCard>
       <div className="flex flex-wrap items-center gap-2">
         <span className="eyebrow">Keputusan</span>
         {p && d.kualitas === undefined && <Pill tone={PELUANG_TONE[p.label]} title={p.reason}>{PELUANG_TEXT[p.label]}</Pill>}
@@ -186,7 +186,7 @@ function MoneyRow({ label, value, sub, big = false }: { label: string; value: nu
     <div className="flex items-baseline justify-between gap-3 border-t border-border/60 py-3 first:border-t-0">
       <div className="min-w-0">
         <div className={cn(big ? 'text-sm' : 'text-sm', 'text-muted-foreground')}>{label}</div>
-        {sub && <div className="text-2xs text-muted-foreground/80">{sub}</div>}
+        {sub && <div className="text-2xs text-muted-foreground">{sub}</div>}
       </div>
       <div className={cn('num shrink-0 display font-bold tracking-tight', big ? 'text-3xl' : 'text-xl', signClass(value))}>
         {value === null || value === undefined ? '—' : big ? <CountUp value={value} format={bigUsd} /> : bigUsd(value)}
@@ -269,12 +269,12 @@ function Plan({ d }: { d: OutlookDetail }) {
             <LevelTile className="col-span-2 xl:col-span-1" dot="bg-info" label={<Term k="zona_entry" />}
               value={pl.entry_zone ? `${formatPrice(pl.entry_zone[0])}–${formatPrice(pl.entry_zone[1])}` : formatPrice(d.price)}
               sub={pl.dont_chase ? `jangan kejar lewat ${formatPrice(pl.dont_chase)}` : undefined} />
-            <LevelTile dot="bg-bearish" label={<Term k="sl" />} value={<span className="text-bearish">{formatPrice(st.sl)}</span>}
+            <LevelTile dot="bg-bearish-fill" label={<Term k="sl" />} value={<span className="text-bearish">{formatPrice(st.sl)}</span>}
               sub={pl.r_unit_pct !== undefined ? `${formatScore(pl.r_unit_pct, 1)}% dari harga` : undefined} />
-            <LevelTile dot="bg-bullish" label={<Term k="tp" />}
+            <LevelTile dot="bg-bullish-fill" label={<Term k="tp" />}
               value={<span className="text-bullish">{st.tp !== null && st.tp !== undefined ? formatPrice(st.tp) : 'tidak ada'}</span>}
               sub="exit resmi strategi" />
-            <LevelTile className="col-span-2 xl:col-span-1" dot="bg-bullish/50" label={<Term k="target_realistis" />}
+            <LevelTile className="col-span-2 xl:col-span-1" dot="bg-bullish-fill/50" label={<Term k="target_realistis" />}
               value={pl.target_typical ? formatPrice(pl.target_typical) : '—'}
               sub={pl.target_typical ? `${formatR(pl.target_typical_r)} · gerak tipikal kasus serupa` : 'belum tersedia'} />
           </div>
@@ -315,7 +315,7 @@ function FactorChip({ f, context = false }: { f: OutlookFactor; context?: boolea
   const arrow = f.direction > 0 ? '▲' : f.direction < 0 ? '▼' : '–'
   const tone = context ? 'text-foreground' : f.direction > 0 ? 'text-bullish' : f.direction < 0 ? 'text-bearish' : 'text-muted-foreground'
   return (
-    <li title={factorValueText(f.detail)} className={cn('flex min-w-0 flex-col gap-1.5 rounded-2xl border bg-muted/20 px-4 py-3', !f.available && 'opacity-60')}>
+    <li title={factorValueText(f.detail)} className={cn('flex min-w-0 flex-col gap-1.5 rounded-2xl border bg-muted/20 px-4 py-3', !f.available && 'border-dashed')}>
       <span className="text-2xs text-muted-foreground">{factorLabel(f)}</span>
       <span className={cn('flex items-center gap-1.5 text-base font-semibold', tone)}>
         <span aria-hidden="true" className={context ? 'text-muted-foreground' : undefined}>{arrow}</span><span className="min-w-0 break-words">{factorValueText(f.value)}</span>
@@ -525,7 +525,7 @@ export function CoinPage({ symbol }: { symbol: string }) {
             <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
               <div className="min-w-0">
                 <LevelChart d={d} height={500} />
-                <p className="mt-2 text-2xs text-muted-foreground">Merah = batas rugi (SL), hijau = target (TP), pita biru = zona entry.</p>
+                <p className="mt-2 text-2xs text-muted-foreground">Merah = batas rugi (SL), hijau = target (TP), area berwarna = zona entry.</p>
               </div>
               <Projection d={d} inputs={inputs} setInputs={setInputs} />
             </div>

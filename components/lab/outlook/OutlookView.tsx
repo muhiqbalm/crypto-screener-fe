@@ -68,7 +68,7 @@ function PeluangCard({ r, hero = false }: { r: OutlookRow; hero?: boolean }) {
   const short = evidenceShort(ev)
   return (
     <div className={cn('group rounded-3xl has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-info', hero && 'md:col-span-2')}>
-      <HeroCard interactive glow={side === 'long' ? 'bullish' : side === 'short' ? 'bearish' : 'brand'} className="h-full">
+      <HeroCard interactive className="h-full">
         <div className="flex flex-wrap items-center gap-3">
           <CoinAvatar symbol={r.symbol} size={hero ? 'lg' : 'md'} />
           <div className="min-w-0">
@@ -103,8 +103,8 @@ function PeluangCard({ r, hero = false }: { r: OutlookRow; hero?: boolean }) {
 
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <LevelTile className="col-span-2 sm:col-span-1" label={termLabel('zona_entry')} value={zone ? `${formatPrice(zone[0])}–${formatPrice(zone[1])}` : formatPrice(r.price)} dot="bg-info" />
-          <LevelTile label={termLabel('sl')} value={formatPrice(r.strategy.sl)} dot="bg-bearish" />
-          <LevelTile label={termLabel('tp')} value={tp !== null && tp !== undefined ? formatPrice(tp) : 'tidak ada'} dot="bg-bullish" />
+          <LevelTile label={termLabel('sl')} value={formatPrice(r.strategy.sl)} dot="bg-bearish-fill" />
+          <LevelTile label={termLabel('tp')} value={tp !== null && tp !== undefined ? formatPrice(tp) : 'tidak ada'} dot="bg-bullish-fill" />
         </dl>
 
         {cal && cal.n_cases > 0 && (
@@ -302,7 +302,7 @@ export function OutlookView() {
         {hasGrades && (
           <>
             <span className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
-            <span className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">Skor</span>
+            <span className="text-2xs font-medium text-muted-foreground">Skor</span>
             {GRADES.map((g) => (
               <Chip key={g} active={filters.kualitas?.has(g)} title={`Skor ${g}: ${GRADE_HINT[g]}`}
                 onClick={() => setFilters((f) => ({ ...f, kualitas: toggle(f.kualitas ?? new Set<QualityGrade>(), g) }))}
@@ -321,7 +321,7 @@ export function OutlookView() {
         )}
         {hasGrades && (
           <span className="ml-auto inline-flex items-center gap-2">
-            <span className="text-2xs font-semibold uppercase tracking-wide text-muted-foreground">Urut</span>
+            <span className="text-2xs font-medium text-muted-foreground">Urut</span>
             <Segmented aria-label="Urutkan peluang" options={URUT} value={urut} onChange={setUrut} />
           </span>
         )}

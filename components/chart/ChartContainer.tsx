@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+import { useTheme } from 'next-themes'
 import { TrendingUp, TrendingDown, RefreshCw, WifiOff, X, FlaskConical, Star, TriangleAlert, Loader2 } from 'lucide-react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,8 @@ import { api } from '@/lib/api/client'
 import { sameId } from '@/lib/api/types/lab'
 import { useLabMe, useLabRun, useLabRunTrades } from '@/lib/queries/lab'
 import { useLabWatches, useLabWatchState } from '@/lib/queries/lab-live'
-import { OVERLAY_COLORS, positionLines, tradesToMarkers, type OverlayPriceLine } from '@/lib/lab/overlay'
+import { overlayColors, positionLines, tradesToMarkers, type OverlayPriceLine } from '@/lib/lab/overlay'
+import { getChartTheme } from '@/lib/chart-theme'
 import { openPaperPositions } from '@/lib/lab/paper'
 import { useJournal, usePaperAccounts } from '@/lib/queries/paper'
 import { useSession } from '@/lib/utils/use-session'
@@ -95,13 +97,24 @@ const INTERVALS: { value: string; label: string; long: string }[] = CHART_TFS.ma
  * reads as "geser untuk lainnya" instead of a broken row (audit K9). The extra right
  * padding keeps the last chip clear of the fade once scrolled to the end.
  */
-function ChipRow({ label, children }: { label: string; children: React.ReactNode }) {
+function ChipRow({ label, active, children }: { label: string; active: string; children: React.ReactNode }) {
+  const row = useRef<HTMLDivElement>(null)
+  // The chosen chip ("4h") must not sit under the fade: scroll the row (not the page), only as far as needed.
+  useEffect(() => {
+    const el = row.current
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!el || !on) return
+    const hiddenRight = on.offsetLeft + on.offsetWidth + 32 - (el.scrollLeft + el.clientWidth)
+    if (hiddenRight > 0) el.scrollLeft += hiddenRight
+    else if (on.offsetLeft < el.scrollLeft) el.scrollLeft = on.offsetLeft - 4
+  }, [active])
   return (
     <div className="flex max-w-full overflow-hidden rounded-full border bg-muted/40">
       <div
+        ref={row}
         role="group"
         aria-label={label}
-        className="flex min-w-0 items-center gap-1 overflow-x-auto p-1 max-sm:pr-7 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
+        className="relative flex min-w-0 items-center gap-1 overflow-x-auto p-1 max-sm:gap-0.5 max-sm:pr-7 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]"
       >
         {children}
       </div>
@@ -131,9 +144,9 @@ function SegBtn({
       aria-pressed={active}
       aria-label={label}
       className={cn(
-        'h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'h-10 shrink-0 rounded-full px-4 text-[15px] max-sm:px-2.5 font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         active
-          ? 'bg-info text-background shadow-sm'
+          ? 'pill-on'
           : 'text-muted-foreground hover:text-foreground',
       )}
     >
@@ -148,8 +161,10 @@ function SegBtn({
 
 function ChangeChip({ value, label, title }: { value: number | null; label: string; title: string }) {
   if (value === null) return null
-  const up = value > 0
-  const down = value < 0
+  // Judge the number that is shown: −0.004% reads "0.00%", so it is neither up nor down.
+  const shown = Number(value.toFixed(2))
+  const up = shown > 0
+  const down = shown < 0
   return (
     <span className="inline-flex items-baseline gap-1 whitespace-nowrap" title={title}>
       <span
@@ -311,21 +326,23 @@ export function ChartContainer() {
   const vs24h = interval === '1d' ? null : change24h(klines, lastCandle, tfStep)
 
   // ── Overlay data ─────────────────────────────────────────────────────────
+  const { resolvedTheme } = useTheme()
+  const marks = useMemo(() => overlayColors(getChartTheme(resolvedTheme !== 'light')), [resolvedTheme])
   const barTimes = useMemo(() => klines.map((k) => k.time), [klines])
   const overlayTrades = useMemo(
     () => (watchId ? (watchStateQ.data?.recent_trades ?? []) : runId ? (runTradesQ.data ?? []) : []),
     [watchId, runId, watchStateQ.data, runTradesQ.data],
   )
   const { markers, dropped } = useMemo(() => {
-    const base = tradesToMarkers(overlayTrades, barTimes)
+    const base = tradesToMarkers(overlayTrades, barTimes, marks)
     // Open strategy position: add its entry marker too.
     const pos = watchId ? watchStateQ.data?.position : null
     if (pos) {
-      const extra = tradesToMarkers([{ ...pos, exit_time: null, exit_price: null, exit_reason: null }], barTimes)
+      const extra = tradesToMarkers([{ ...pos, exit_time: null, exit_price: null, exit_reason: null }], barTimes, marks)
       return { markers: [...base.markers, ...extra.markers].sort((a, b) => a.time - b.time), dropped: base.dropped + extra.dropped }
     }
     return base
-  }, [overlayTrades, barTimes, watchId, watchStateQ.data?.position])
+  }, [overlayTrades, barTimes, watchId, watchStateQ.data?.position, marks])
 
   // ── Paper trading (PAPER ONLY) ───────────────────────────────────────────
   const paperAccountsQ = usePaperAccounts(isAdmin)
@@ -346,16 +363,16 @@ export function ChartContainer() {
   const draft = draftState.symbol === symbol ? draftState.draft : EMPTY_DRAFT
 
   const priceLines: OverlayPriceLine[] = useMemo(() => {
-    const lines: OverlayPriceLine[] = watchId ? positionLines('watch', watchStateQ.data?.position, 'Simulasi ') : []
-    for (const pos of paperPositions) lines.push(...positionLines(`paper-${pos.id}`, pos, 'PAPER '))
+    const lines: OverlayPriceLine[] = watchId ? positionLines('watch', watchStateQ.data?.position, 'Simulasi ', marks) : []
+    for (const pos of paperPositions) lines.push(...positionLines(`paper-${pos.id}`, pos, 'PAPER ', marks))
     const sl = Number(draft.sl)
     const tp = Number(draft.tp)
     if (draft.sl.trim() && Number.isFinite(sl) && sl > 0)
-      lines.push({ id: 'draft-sl', price: sl, color: OVERLAY_COLORS.paper, title: 'Draft SL', dashed: true })
+      lines.push({ id: 'draft-sl', price: sl, color: marks.paper, title: 'Draft SL', dashed: true })
     if (draft.tp.trim() && Number.isFinite(tp) && tp > 0)
-      lines.push({ id: 'draft-tp', price: tp, color: OVERLAY_COLORS.paper, title: 'Draft TP', dashed: true })
+      lines.push({ id: 'draft-tp', price: tp, color: marks.paper, title: 'Draft TP', dashed: true })
     return lines
-  }, [watchId, watchStateQ.data?.position, paperPositions, draft.sl, draft.tp])
+  }, [watchId, watchStateQ.data?.position, paperPositions, draft.sl, draft.tp, marks])
 
   // ── Symbol search + favourites (per user, localStorage) ──────────────────
   const userId = session?.user?.id
@@ -424,9 +441,9 @@ export function ChartContainer() {
   const runMarks = useMemo(
     () =>
       activeRun
-        ? runMarkers(activeRun.overlays.markers, barTimes, { up: OVERLAY_COLORS.long, down: OVERLAY_COLORS.short, muted: OVERLAY_COLORS.exitFlat })
+        ? runMarkers(activeRun.overlays.markers, barTimes, { up: marks.long, down: marks.short, muted: marks.exitFlat })
         : null,
-    [activeRun, barTimes],
+    [activeRun, barTimes, marks],
   )
   const chartMarkers = useMemo(
     () => (runMarks && runMarks.markers.length > 0 ? [...markers, ...runMarks.markers].sort((a, b) => a.time - b.time) : markers),
@@ -527,10 +544,10 @@ export function ChartContainer() {
             title={isFavorite ? 'Hapus dari favorit' : 'Tambah ke favorit'}
             className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border bg-muted/40 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <Star className={cn('h-4 w-4', isFavorite && 'fill-warn text-warn')} aria-hidden="true" />
+            <Star className={cn('h-4 w-4', isFavorite && 'fill-warn-fill text-warn-fill')} aria-hidden="true" />
           </button>
 
-          <ChipRow label="Pilih timeframe">
+          <ChipRow label="Pilih timeframe" active={interval}>
             {intervalOptions.map(i => (
               <SegBtn
                 key={i.value}
@@ -559,7 +576,7 @@ export function ChartContainer() {
         </div>
 
         {/* Favourites: the short coin row (star a coin to add it) */}
-        <ChipRow label="Koin favorit">
+        <ChipRow label="Koin favorit" active={symbol}>
           {pillSymbols.map(sym => (
             <SegBtn
               key={sym}
@@ -593,14 +610,14 @@ export function ChartContainer() {
             {/* Card header — price + status */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-5">
               <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-                <div>
+                <div className="space-y-2">
                   <p className="flex items-center gap-2 text-[17px] font-bold">
                     <CoinAvatar symbol={symbol} size="sm" />
                     {symbol.replace(/USDT$/, '')}
                     {source && (
                       <span
                         className={cn(
-                          'ml-2 rounded px-1.5 py-0.5 font-mono text-[13px]',
+                          'ml-1 rounded-full px-2.5 py-0.5 text-[13px] font-medium',
                           source === 'spot' ? 'bg-warn/15 text-warn' : 'bg-muted text-muted-foreground',
                         )}
                       >

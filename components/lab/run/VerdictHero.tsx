@@ -2,7 +2,7 @@
 
 import { CheckCircle2, CircleDashed, Loader2, XCircle } from 'lucide-react'
 import { HeroCard } from '@/components/ui/hero-card'
-import { signTone, type Tone } from '@/components/ui/tone'
+import { signTone } from '@/components/ui/tone'
 import { cn } from '@/lib/utils/cn'
 import { formatNumber, formatPct } from '@/lib/utils/format'
 import { formatDate } from '@/lib/utils/time'
@@ -11,7 +11,6 @@ import { MODE_COPY, verdictHeadline, type SentenceTone } from './copy'
 import { num } from './format'
 import type { LabRunDetail } from '@/lib/api/types/lab'
 
-const GLOW: Record<SentenceTone, Tone> = { pass: 'bullish', fail: 'bearish', error: 'bearish', running: 'brand', none: 'brand' }
 const WORD_CLASS: Record<SentenceTone, string> = {
   pass: 'text-bullish',
   fail: 'text-bearish',
@@ -19,8 +18,6 @@ const WORD_CLASS: Record<SentenceTone, string> = {
   running: 'text-info',
   none: 'text-foreground',
 }
-// Kept out of cn(): tailwind-merge reads `text-glow` as a text colour and would drop the tone colour.
-const GLOW_WORD: Record<SentenceTone, boolean> = { pass: true, fail: true, error: false, running: false, none: false }
 
 function ToneIcon({ tone }: { tone: SentenceTone }) {
   const cls = 'h-11 w-11 shrink-0 sm:h-14 sm:w-14'
@@ -31,7 +28,7 @@ function ToneIcon({ tone }: { tone: SentenceTone }) {
 }
 
 /**
- * Run verdict as the page's hero card (bento span 2): Lolos / Gagal in big type with a soft glow,
+ * Run verdict as the page's hero card (bento span 2): Lolos / Gagal in big type,
  * one line why, then 3 big KPIs (result, deepest drawdown, trades) from the data that decided it.
  */
 export function VerdictHero({ run, strategyName, className }: { run: LabRunDetail; strategyName?: string | null; className?: string }) {
@@ -45,7 +42,7 @@ export function VerdictHero({ run, strategyName, className }: { run: LabRunDetai
   const pf = num(src, 'profit_factor')
   const where = ho ? 'di data baru' : 'seluruh periode'
   return (
-    <HeroCard span={2} glow={GLOW[h.tone]} className={cn('sm:p-8', className)} aria-labelledby="verdict-word">
+    <HeroCard span={2} className={cn('sm:p-8', className)} aria-labelledby="verdict-word">
       <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <StrategyChip templateId={run.template_id} name={strategyName} size="md" />
         <span className="inline-flex h-8 items-center rounded-full border px-3.5 text-sm font-semibold text-foreground">{MODE_COPY[run.mode]}</span>
@@ -53,7 +50,7 @@ export function VerdictHero({ run, strategyName, className }: { run: LabRunDetai
       </div>
       <div className="mt-6 flex items-center gap-4">
         <ToneIcon tone={h.tone} />
-        <p id="verdict-word" className={`${cn('display text-5xl font-extrabold leading-none sm:text-6xl', WORD_CLASS[h.tone])}${GLOW_WORD[h.tone] ? ' text-glow' : ''}`}>
+        <p id="verdict-word" className={cn('display text-5xl font-extrabold leading-none sm:text-6xl', WORD_CLASS[h.tone])}>
           {h.word}
         </p>
       </div>

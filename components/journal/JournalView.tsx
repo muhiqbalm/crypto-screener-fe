@@ -119,7 +119,7 @@ function BarList({ title, icon, rows }: { title: string; icon: typeof Wallet; ro
                   <span className={cn('shrink-0 font-semibold tabular-nums', signClass(v))}>{formatUsdSigned(v)}</span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div className={cn('h-full rounded-full', v >= 0 ? 'bg-bullish' : 'bg-bearish')} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
+                  <div className={cn('h-full rounded-full', v >= 0 ? 'bg-bullish-fill' : 'bg-bearish-fill')} style={{ width: `${(Math.abs(v) / max) * 100}%` }} />
                 </div>
                 <div className="text-[13px] text-muted-foreground">
                   {formatCount(r.trades)} transaksi · menang {r.winrate === null ? '—' : formatPct(r.winrate, { digits: 0 })}
@@ -268,7 +268,7 @@ function PaperVsTest() {
             ) : rows ? (
               <table className="w-full text-xs">
                 <thead>
-                  <tr className="border-b text-3xs uppercase tracking-wide text-muted-foreground">
+                  <tr className="border-b text-2xs text-muted-foreground">
                     <th className="py-1 text-left font-semibold">Ukuran</th>
                     <th className="py-1 text-right font-semibold">Paper</th>
                     <th className="py-1 text-right font-semibold">Uji</th>

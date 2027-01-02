@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
-          <Brand className="lg:hidden" />
+          <Brand compact className="lg:hidden" />
           <div className="ml-auto flex items-center">
             <UserHub isAdmin={isAdmin} />
           </div>

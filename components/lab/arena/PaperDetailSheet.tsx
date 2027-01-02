@@ -18,7 +18,7 @@ import { prePaperHint } from '@/lib/lab/basket'
 function Stat({ label, value, hint, className }: { label: React.ReactNode; value: React.ReactNode; hint?: React.ReactNode; className?: string }) {
   return (
     <div className="min-w-0 rounded-lg border bg-card p-2.5">
-      <div className="text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[13px] font-medium text-muted-foreground">{label}</div>
       <div className={cn('num mt-0.5 text-sm font-semibold', className)}>{value}</div>
       {hint && <div className="mt-0.5 text-[13px] text-muted-foreground">{hint}</div>}
     </div>
@@ -53,7 +53,7 @@ export function PaperDetailSheet({ row, reviewN, onClose }: { row: ArenaRow | nu
               <Stat label="Hasil bersih" value={formatPct(s.return_pct, { digits: 2, signed: true })} className={signClass(s.return_pct)} hint={`Ekuitas ${formatUsd(s.equity)}`} />
               <Stat label={<Term k="max_drawdown" short noTip />} value={s.max_dd_pct === null ? 'tidak tersedia' : formatPct(-Math.abs(s.max_dd_pct), { digits: 1 })} />
               <div className="col-span-2 rounded-lg border bg-card p-2.5">
-                <div className="mb-1 text-[13px] font-semibold uppercase tracking-wide text-muted-foreground">
+                <div className="mb-1 text-[13px] font-medium text-muted-foreground">
                   <Term k="paper_progress" />
                 </div>
                 <PaperProgress n={s.n_closed} of={reviewN} />

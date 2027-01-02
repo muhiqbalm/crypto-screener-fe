@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, CheckCircle2, Clock, Info, TriangleAlert, XCircle, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
-import { TONE_SOFT, TONE_TEXT, TONE_VAR, type Tone } from '@/components/ui/tone'
+import { TONE_SOFT, TONE_TEXT, type Tone } from '@/components/ui/tone'
 
 /**
  * "Jawaban dulu": the page's answer as a hero card: tone chip (icon + word,
@@ -78,13 +78,8 @@ export function AnswerCard({
   return (
     <section
       aria-label="Jawaban"
-      className={cn('ring-gradient glass relative flex flex-col gap-5 overflow-hidden rounded-3xl p-5 sm:p-7', className)}
+      className={cn('relative flex flex-col gap-5 overflow-hidden rounded-3xl border border-edge bg-card p-5 sm:p-7', className)}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-24 -z-10 h-64 w-64 rounded-full opacity-25 blur-3xl"
-        style={{ background: TONE_VAR[t.tone] }}
-      />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className={cn('inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold', TONE_SOFT[t.tone])}>
           <t.Icon className="h-4 w-4 shrink-0" aria-hidden="true" />

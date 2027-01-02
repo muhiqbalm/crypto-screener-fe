@@ -25,7 +25,7 @@ export interface HubTabsProps {
 
 /**
  * Sub-tabs of one page (max. 3). Links, so every tab has its own URL.
- * ≥ 640 px: underline tabs. < 640 px: a full-width segmented control (all
+ * ≥ 640 px: a pill strip. < 640 px: a full-width segmented control (all
  * tabs visible, no sideways scrolling).
  */
 export function HubTabs({ hub, items, value, label, size = 'md', className }: HubTabsProps) {
@@ -39,7 +39,7 @@ export function HubTabs({ hub, items, value, label, size = 'md', className }: Hu
 
   const isActive = (t: HubTab) => (value !== undefined ? t.value === value : isNavItemActive(t, pathname))
   const sm = size === 'sm'
-  const on = sm ? 'bg-card text-foreground shadow-sm ring-1 ring-border' : 'bg-brand text-brand-foreground shadow-sm'
+  const on = sm ? 'bg-accent text-foreground ring-1 ring-input [.light_&]:bg-card [.light_&]:shadow-sm [.light_&]:ring-border' : 'pill-on'
 
   return (
     <nav aria-label={label} className={className}>
@@ -61,13 +61,14 @@ export function HubTabs({ hub, items, value, label, size = 'md', className }: Hu
                 active ? on : 'text-muted-foreground hover:text-foreground',
               )}
             >
-              {t.icon && <t.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+              {/* Three labels ("Minggu ini", "Tabel faktor") need the whole width on a 360 px phone. */}
+              {t.icon && tabs.length < 3 && <t.icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
               <span className="truncate">{t.label}</span>
             </Link>
           )
         })}
       </div>
-      {/* ≥ sm: underline tabs */}
+      {/* ≥ sm: pill strip */}
       <div className="hidden w-fit gap-1 rounded-full border bg-muted/60 p-1 sm:flex">
         {tabs.map((t) => {
           const active = isActive(t)

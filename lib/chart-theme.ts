@@ -14,8 +14,20 @@ export interface ChartTheme {
   labelBg: string
   up: string
   down: string
-  /** Neutral accent for single-series lines (equity, etc). */
+  /** Accent for single-series lines (equity, etc) and entry levels. */
   line: string
+  /** Draft / "look at this" levels. */
+  warn: string
+  /** Neutral marks: flat exits, structure levels. */
+  flat: string
+  /** The card the chart sits on (labels drawn on the canvas need a solid colour). */
+  surface: string
+  /**
+   * Indicator lines, in this order. No green or red: those are the candles. Picked with a
+   * palette check on both card colours (adjacent lines stay apart for colour-blind readers,
+   * every line >= 3:1 on the card).
+   */
+  lines: readonly string[]
   fontFamily: string
   /** Axis label size in px. 13 = the app's smallest body text. */
   fontSize: number
@@ -42,19 +54,27 @@ export function chartPercentFormatter(digits = 0): (v: number) => string {
   return (v) => (Number.isFinite(v) ? `${formatNumber(v, { digits, signed: true })}%` : '')
 }
 
+// amber, violet, magenta, blue, orange, teal
+const LINES_DARK = ['#d28e05', '#9887ef', '#e24d8b', '#338ced', '#e76624', '#00a888'] as const
+const LINES_LIGHT = ['#bf8400', '#6a4ce2', '#d6498a', '#257de0', '#e0601c', '#00937f'] as const
+
 export function getChartTheme(isDark: boolean): ChartTheme {
   return {
     // Transparent so the chart sits on whatever card surface hosts it.
     background: 'transparent',
-    text: isDark ? '#a1a1aa' : '#52525b',
+    text: isDark ? '#a1b3b2' : '#5a5c69',
     grid: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)',
     border: isDark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)',
     crosshair: isDark ? 'rgba(255,255,255,0.30)' : 'rgba(0,0,0,0.30)',
-    labelBg: isDark ? '#52525b' : '#71717a',
-    up: isDark ? '#22c55e' : '#16a34a',
-    down: isDark ? '#ef4444' : '#dc2626',
-    line: isDark ? '#38bdf8' : '#0284c7',
-    fontFamily: 'var(--font-geist-mono, ui-monospace, monospace)',
+    labelBg: isDark ? '#35494f' : '#5a5c69',
+    up: isDark ? '#2bb07a' : '#0b9a73',
+    down: isDark ? '#ea5b66' : '#e5424f',
+    line: isDark ? '#50d2c1' : '#2b55f0',
+    warn: isDark ? '#e6b555' : '#b76e00',
+    flat: isDark ? '#8b9e9e' : '#696b78',
+    surface: isDark ? '#111c20' : '#ffffff',
+    lines: isDark ? LINES_DARK : LINES_LIGHT,
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
     fontSize: 13,
     priceFormatter: chartPriceFormatter,
     scaleMargins: { top: 0.14, bottom: 0.08 },

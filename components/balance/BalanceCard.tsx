@@ -85,7 +85,7 @@ function ExchangeBalanceCard({ exchange, items }: { exchange: string; items: Exc
           <p className="py-6 text-center text-[15px] text-muted-foreground">Tidak ada aset</p>
         ) : (
           <div>
-            <div className={`${ASSET_GRID} px-3 pb-1 text-3xs font-bold uppercase tracking-wider text-muted-foreground`}>
+            <div className={`${ASSET_GRID} px-3 pb-1 text-2xs font-medium text-muted-foreground`}>
               <span>Aset</span>
               <span className="hidden text-right sm:block">Bebas</span>
               <span className="hidden text-right sm:block" title="Dipakai sebagai margin posisi">Di margin</span>
@@ -115,7 +115,7 @@ function PortfolioSummary({
   isFetching: boolean
 }) {
   return (
-    <HeroCard glow="brand" aria-label="Total stablecoin">
+    <HeroCard aria-label="Total stablecoin">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <IconChip icon={Wallet} tone="brand" />

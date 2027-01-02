@@ -290,7 +290,7 @@ export function ScreenerTable({ data, filters, onSelectAsset }: ScreenerTablePro
                     <button
                       type="button"
                       onClick={() => handleSortToggle(header.column.id)}
-                      className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 uppercase tracking-wide transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      className="-mx-1 inline-flex min-h-8 items-center gap-1 rounded px-1 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       <SortIcon direction={sortDir} />

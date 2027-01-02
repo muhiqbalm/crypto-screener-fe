@@ -1,8 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ChevronDown, Loader2, LogOut, Moon, Settings, Sun } from 'lucide-react'
-import { useTheme } from 'next-themes'
+import { ChevronDown, Loader2, LogOut, Settings } from 'lucide-react'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Badge } from '@/components/ui/badge'
 import { NotificationBell } from '@/components/shell/NotificationBell'
+import { ThemeToggle } from '@/components/shell/ThemeToggle'
 import { useSystemStatus } from '@/components/shell/system-status'
 import { cn } from '@/lib/utils/cn'
 import { useSession } from '@/lib/utils/use-session'
@@ -21,32 +21,32 @@ import { useLogout } from '@/lib/queries/auth'
 /**
  * User Hub: ONE capsule top-right (team rule) with
  *  - notifications (bell + unread count; admins: the feed lives in the Lab),
+ *  - the light / dark button,
  *  - the account menu: name & role, system status, "Akun & koneksi"
- *    (/settings), light/dark theme, logout.
+ *    (/settings), logout.
  * A coloured dot + hidden text on the avatar warns when the system is not
  * normal; the words are inside the menu.
  */
 export function UserHub({ isAdmin }: { isAdmin: boolean }) {
   const session = useSession()
   const logout = useLogout()
-  const { resolvedTheme, setTheme } = useTheme()
   const status = useSystemStatus()
   if (!session) return null
 
   const name = session.user?.name || session.user?.email?.split('@')[0] || 'Anggota'
   const initial = name.charAt(0).toUpperCase()
   const role = session.user?.role?.trim() || (isAdmin ? 'admin' : null)
-  const isDark = resolvedTheme !== 'light'
 
   return (
     <div className="flex items-center gap-1 rounded-full border bg-card p-1">
       {isAdmin && <NotificationBell className="h-9 w-9 rounded-full" />}
+      <ThemeToggle />
       <DropdownMenu>
         <DropdownMenuTrigger
           className="flex cursor-pointer items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={`Menu akun${status.attention ? `, ${status.label}` : ''}`}
         >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-lab text-sm font-bold text-white">
+          <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">
             {initial}
             {status.attention && (
               <span
@@ -85,15 +85,6 @@ export function UserHub({ isAdmin }: { isAdmin: boolean }) {
               <Settings aria-hidden="true" />
               Akun &amp; koneksi
             </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={(e) => {
-              e.preventDefault()
-              setTheme(isDark ? 'light' : 'dark')
-            }}
-          >
-            {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-            {isDark ? 'Tema terang' : 'Tema gelap'}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

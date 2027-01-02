@@ -85,8 +85,8 @@ export function HeroKpi({
 
 const STRATEGY_DOT: Record<string, string> = {
   rosyade_family: 'bg-brand',
-  donchian_breakout: 'bg-lab',
-  mean_reversion_range: 'bg-warn',
+  donchian_breakout: 'bg-foreground/80',
+  mean_reversion_range: 'bg-warn-fill',
 }
 
 /** Strategy name as a chip (every result shows its strategy). Same height as the verdict pill. */

@@ -1,6 +1,7 @@
 /**
  * Pure helpers for drawing Lab strategy data on the live candle chart.
  */
+import { getChartTheme, type ChartTheme } from '@/lib/chart-theme'
 
 export type OverlayMarkerShape = 'arrowUp' | 'arrowDown' | 'circle' | 'square'
 
@@ -30,17 +31,23 @@ interface OverlayTrade {
   pnl_pct?: number | null
 }
 
-export const OVERLAY_COLORS = {
-  long: '#22c55e',
-  short: '#ef4444',
-  exitWin: '#22c55e',
-  exitLoss: '#ef4444',
-  exitFlat: '#a1a1aa',
-  entry: '#38bdf8',
-  sl: '#ef4444',
-  tp: '#22c55e',
-  paper: '#f59e0b',
+/** Markers and levels take the candle colours of the current theme, so they read on both. */
+export function overlayColors(theme: ChartTheme) {
+  return {
+    long: theme.up,
+    short: theme.down,
+    exitWin: theme.up,
+    exitLoss: theme.down,
+    exitFlat: theme.flat,
+    entry: theme.line,
+    sl: theme.down,
+    tp: theme.up,
+    paper: theme.warn,
+  }
 }
+export type OverlayColors = ReturnType<typeof overlayColors>
+
+const DEFAULT_COLORS = overlayColors(getChartTheme(true))
 
 export function isLong(side: string | null | undefined): boolean {
   return (side ?? '').toLowerCase() === 'long' || (side ?? '').toLowerCase() === 'buy'
@@ -85,6 +92,7 @@ function tradePnlPct(t: OverlayTrade): number | null {
 export function tradesToMarkers(
   trades: OverlayTrade[],
   barTimes: number[],
+  colors: OverlayColors = DEFAULT_COLORS,
 ): { markers: OverlayMarker[]; dropped: number } {
   const markers: OverlayMarker[] = []
   let dropped = 0
@@ -96,7 +104,7 @@ export function tradesToMarkers(
       markers.push({
         time: entry,
         position: long ? 'belowBar' : 'aboveBar',
-        color: long ? OVERLAY_COLORS.long : OVERLAY_COLORS.short,
+        color: long ? colors.long : colors.short,
         shape: long ? 'arrowUp' : 'arrowDown',
         text: long ? 'L' : 'S',
       })
@@ -107,7 +115,7 @@ export function tradesToMarkers(
         markers.push({
           time: exit,
           position: long ? 'aboveBar' : 'belowBar',
-          color: pnl === null || pnl === 0 ? OVERLAY_COLORS.exitFlat : pnl > 0 ? OVERLAY_COLORS.exitWin : OVERLAY_COLORS.exitLoss,
+          color: pnl === null || pnl === 0 ? colors.exitFlat : pnl > 0 ? colors.exitWin : colors.exitLoss,
           shape: 'circle',
           text: t.exit_reason ? `x ${t.exit_reason}` : 'x',
         })
@@ -129,12 +137,13 @@ export function positionLines(
   prefix: string,
   pos: { entry_price: number; sl: number | null; tp: number | null; side: string } | null | undefined,
   labelPrefix = '',
+  colors: OverlayColors = DEFAULT_COLORS,
 ): OverlayPriceLine[] {
   if (!pos) return []
   const lines: OverlayPriceLine[] = [
-    { id: `${prefix}-entry`, price: pos.entry_price, color: OVERLAY_COLORS.entry, title: `${labelPrefix}Entry ${isLong(pos.side) ? 'L' : 'S'}` },
+    { id: `${prefix}-entry`, price: pos.entry_price, color: colors.entry, title: `${labelPrefix}Entry ${isLong(pos.side) ? 'L' : 'S'}` },
   ]
-  if (pos.sl !== null && Number.isFinite(pos.sl)) lines.push({ id: `${prefix}-sl`, price: pos.sl, color: OVERLAY_COLORS.sl, title: `${labelPrefix}SL`, dashed: true })
-  if (pos.tp !== null && Number.isFinite(pos.tp)) lines.push({ id: `${prefix}-tp`, price: pos.tp, color: OVERLAY_COLORS.tp, title: `${labelPrefix}TP`, dashed: true })
+  if (pos.sl !== null && Number.isFinite(pos.sl)) lines.push({ id: `${prefix}-sl`, price: pos.sl, color: colors.sl, title: `${labelPrefix}SL`, dashed: true })
+  if (pos.tp !== null && Number.isFinite(pos.tp)) lines.push({ id: `${prefix}-tp`, price: pos.tp, color: colors.tp, title: `${labelPrefix}TP`, dashed: true })
   return lines
 }

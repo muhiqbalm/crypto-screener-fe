@@ -29,9 +29,9 @@ export const TONE_SOFT: Record<Tone, string> = {
 /** Solid fill (bars, dots). */
 export const TONE_BG: Record<Tone, string> = {
   brand: 'bg-brand',
-  bullish: 'bg-bullish',
-  bearish: 'bg-bearish',
-  warn: 'bg-warn',
+  bullish: 'bg-bullish-fill',
+  bearish: 'bg-bearish-fill',
+  warn: 'bg-warn-fill',
   info: 'bg-info',
   lab: 'bg-lab',
   muted: 'bg-muted-foreground/50',
@@ -40,9 +40,9 @@ export const TONE_BG: Record<Tone, string> = {
 /** CSS colour value for SVG strokes/fills. */
 export const TONE_VAR: Record<Tone, string> = {
   brand: 'var(--color-brand)',
-  bullish: 'var(--color-bullish)',
-  bearish: 'var(--color-bearish)',
-  warn: 'var(--color-warn)',
+  bullish: 'var(--color-bullish-fill)',
+  bearish: 'var(--color-bearish-fill)',
+  warn: 'var(--color-warn-fill)',
   info: 'var(--color-info)',
   lab: 'var(--color-lab)',
   muted: 'var(--color-muted-foreground)',

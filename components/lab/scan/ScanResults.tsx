@@ -221,7 +221,7 @@ function ScanTable({ rows }: { rows: LabScanRow[] }) {
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: 'default', desc: true })
   const sorted = useMemo(() => sortScanTable(rows, sort.key, sort.desc), [rows, sort])
   const head = (key: SortKey, label: string, right = true) => (
-    <th className={cn('px-4 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground', right ? 'text-right' : 'text-left')}>
+    <th className={cn('px-4 py-3 text-xs font-medium text-muted-foreground', right ? 'text-right' : 'text-left')}>
       <button
         type="button"
         className="inline-flex cursor-pointer items-center gap-1 hover:text-foreground"
@@ -238,7 +238,7 @@ function ScanTable({ rows }: { rows: LabScanRow[] }) {
         <thead className="sticky top-0 border-b border-border bg-card">
           <tr>
             {head('symbol', 'Koin', false)}
-            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">
               <button type="button" className="cursor-pointer hover:text-foreground" onClick={() => setSort({ key: 'default', desc: true })}>
                 Rapor {sort.key === 'default' && '↓'}
               </button>
@@ -286,10 +286,10 @@ function ScanTally({ rows }: { rows: LabScanRow[] }) {
   const total = rows.length || 1
   const parts = (
     [
-      ['pass', 'Lolos', 'bg-bullish'],
-      ['fail', 'Gagal', 'bg-bearish/80'],
+      ['pass', 'Lolos', 'bg-bullish-fill'],
+      ['fail', 'Gagal', 'bg-bearish-fill'],
       ['pending', 'Belum / tanpa rapor', 'bg-muted-foreground/40'],
-      ['error', 'Error', 'bg-warn/80'],
+      ['error', 'Error', 'bg-warn-fill'],
     ] as const
   ).filter(([t]) => n[t] > 0)
   return (

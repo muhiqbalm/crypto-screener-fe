@@ -2,14 +2,16 @@ import Link from 'next/link'
 import { BarChart2 } from 'lucide-react'
 import { cn } from '@/lib/utils/cn'
 
-/** BMTM logo mark + wordmark. `compact` hides the wordmark subtitle. */
+/** BMTM logo mark + wordmark. `compact` hides "MoonTrade" on phones (the top bar has three buttons). */
 export function Brand({
   href = '/beranda',
   size = 'md',
+  compact,
   className,
 }: {
   href?: string
   size?: 'md' | 'lg'
+  compact?: boolean
   className?: string
 }) {
   const lg = size === 'lg'
@@ -21,7 +23,7 @@ export function Brand({
     >
       <span
         className={cn(
-          'flex items-center justify-center rounded-xl bg-gradient-to-br from-brand to-lab text-white shadow-[0_8px_24px_-10px] shadow-brand/60',
+          'flex items-center justify-center rounded-xl bg-brand text-brand-foreground',
           lg ? 'h-10 w-10' : 'h-9 w-9',
         )}
       >
@@ -29,7 +31,7 @@ export function Brand({
       </span>
       <span className="flex items-baseline gap-1.5 leading-none">
         <span className={cn('display font-extrabold tracking-wide text-foreground', lg ? 'text-2xl' : 'text-lg')}>BMTM</span>
-        <span className={cn('display font-semibold text-muted-foreground', lg ? 'text-xl' : 'text-base')}>MoonTrade</span>
+        <span className={cn('display font-semibold text-muted-foreground', lg ? 'text-xl' : 'text-base', compact && 'hidden sm:inline')}>MoonTrade</span>
       </span>
     </Link>
   )

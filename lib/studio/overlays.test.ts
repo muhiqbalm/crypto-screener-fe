@@ -3,6 +3,7 @@ import type { StudioLine } from '@/lib/api/types/studio'
 import { WIB_SHIFT_S } from '@/lib/chart/candles'
 import { isHistogramLine, isSegmentLine, legendEntries, linePoints, lineRuns, mergeOverlays, runMarkers, splitOverlays, tradeLevels } from './overlays'
 import { lineColor } from '@/components/chart/overlay-series'
+import { getChartTheme } from '@/lib/chart-theme'
 import { runResponse } from './__fixtures__/catalog'
 
 const T = 1_735_000_000
@@ -44,9 +45,11 @@ describe('overlay lines', () => {
   })
 
   it('colours up/down lines with the candle colours and dedupes the legend', () => {
-    expect(lineColor(line({ label: 'Supertrend naik' }), 0, 'G', 'R')).toBe('G')
-    expect(lineColor(line({ label: 'Supertrend turun' }), 0, 'G', 'R')).toBe('R')
-    expect(lineColor(line({ label: 'EMA 200' }), 0, 'G', 'R')).toMatch(/^#/)
+    const theme = getChartTheme(true)
+    expect(lineColor(line({ label: 'Supertrend naik' }), 0, theme)).toBe(theme.up)
+    expect(lineColor(line({ label: 'Supertrend turun' }), 0, theme)).toBe(theme.down)
+    expect(lineColor(line({ label: 'EMA 200' }), 0, theme)).toBe(theme.lines[0])
+    expect(lineColor(line({ label: 'EMA 200' }), 0, getChartTheme(false))).toBe(getChartTheme(false).lines[0])
     const ls = [line({ label: 'BB' }), line({ label: 'BB' }), line({ label: 'EMA' })]
     expect(legendEntries(ls, () => '#fff').map((e) => e.label)).toEqual(['BB', 'EMA'])
   })

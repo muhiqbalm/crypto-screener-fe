@@ -127,7 +127,7 @@ export function FactorChips({ factors, side }: { factors: OutlookFactor[]; side:
         .map((f) => {
           const aligned = sign === 0 ? f.direction : f.direction * sign
           const tone = !f.available
-            ? 'border-border text-muted-foreground/50'
+            ? 'border-dashed border-border text-muted-foreground'
             : f.direction > 0
               ? 'border-bullish/30 bg-bullish/10 text-bullish'
               : f.direction < 0

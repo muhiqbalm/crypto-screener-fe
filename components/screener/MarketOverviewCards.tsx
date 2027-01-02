@@ -66,9 +66,9 @@ export function MarketOverviewCards({ summary }: MarketOverviewCardsProps) {
         </div>
         <div className="mt-2 flex h-2 w-full overflow-hidden rounded-full bg-muted" role="img"
           aria-label={`${bull} naik, ${neu} netral, ${bear} turun`}>
-          <div className="bg-bullish" style={{ width: `${bullPct}%` }} />
+          <div className="bg-bullish-fill" style={{ width: `${bullPct}%` }} />
           <div className="bg-muted-foreground/40" style={{ width: `${neuPct}%` }} />
-          <div className="bg-bearish" style={{ width: `${bearPct}%` }} />
+          <div className="bg-bearish-fill" style={{ width: `${bearPct}%` }} />
         </div>
       </Tile>
 

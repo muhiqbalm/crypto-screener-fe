@@ -47,7 +47,7 @@ export function Segmented<T extends string>({
             className={cn(
               'inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4',
               size === 'xs' ? 'h-7 px-3 text-xs' : 'h-8 px-4 text-sm',
-              active ? 'bg-brand text-brand-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              active ? 'pill-on' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {o.icon}

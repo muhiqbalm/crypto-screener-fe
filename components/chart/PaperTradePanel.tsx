@@ -227,7 +227,7 @@ export function PaperTradePanel(p: Props) {
                 Isi dari posisi simulasi strategi ({p.strategyPosition.side.toUpperCase()})
               </button>
             )}
-            <p className="text-[13px] text-muted-foreground">Garis SL/TP draft tampil di chart (oranye putus-putus). Ubah lewat input.</p>
+            <p className="text-[13px] text-muted-foreground">Garis SL/TP draft tampil putus-putus di chart. Ubah lewat input.</p>
 
             {/* Size */}
             <div className="rounded-md border border-border bg-muted/20 p-2 text-[13px]">

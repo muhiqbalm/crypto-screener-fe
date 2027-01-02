@@ -167,14 +167,14 @@ export function RunDetailView({ id }: { id: string }) {
             <p className="mt-1 text-base text-muted-foreground">{next.line}</p>
             <div className="mt-auto space-y-4 pt-6">
               {next.href ? (
-                <Button asChild size="lg" className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-full px-5 py-3 text-center leading-snug text-base font-semibold shadow-[0_10px_32px_-10px] shadow-primary/60">
+                <Button asChild size="lg" className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-full px-5 py-3 text-center leading-snug text-base font-semibold">
                   <Link href={next.href}>
                     <next.icon className="h-5 w-5" aria-hidden="true" />
                     {next.label}
                   </Link>
                 </Button>
               ) : (
-                <Button size="lg" onClick={next.onClick} className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-full px-5 py-3 text-center leading-snug text-base font-semibold shadow-[0_10px_32px_-10px] shadow-primary/60">
+                <Button size="lg" onClick={next.onClick} className="h-auto min-h-12 w-full gap-2 whitespace-normal rounded-full px-5 py-3 text-center leading-snug text-base font-semibold">
                   <next.icon className="h-5 w-5" aria-hidden="true" />
                   {next.label}
                 </Button>

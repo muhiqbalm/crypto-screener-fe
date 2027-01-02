@@ -53,7 +53,7 @@ const TONE_TEXT = {
   bullish: 'text-bullish',
   bearish: 'text-bearish',
   warn: 'text-warn',
-  muted: 'text-muted-foreground/60',
+  muted: 'text-muted-foreground',
 } as const
 
 /** Stop clicks/keys from reaching the screener row (which opens the drawer). Portals bubble in React. */

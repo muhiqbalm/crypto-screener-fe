@@ -255,7 +255,7 @@ export function ParamSlider({
           className={cn(
             RANGE,
             inside === false
-              ? '[&::-moz-range-thumb]:bg-warn [&::-webkit-slider-thumb]:bg-warn'
+              ? '[&::-moz-range-thumb]:bg-warn-fill [&::-webkit-slider-thumb]:bg-warn-fill'
               : '[&::-moz-range-thumb]:bg-foreground [&::-webkit-slider-thumb]:bg-foreground',
           )}
           style={track ? { background: track } : undefined}

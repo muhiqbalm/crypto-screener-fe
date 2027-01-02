@@ -95,7 +95,7 @@ function Findings({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
         {f.map((x, i) => {
           const c = FINDING[x.tone]
           return (
-            <DeckCard key={x.key} hero={i === 0} icon={c.icon} iconTone={c.tone} eyebrow={`#${i + 1}`} action={<Pill tone={c.tone}>{c.word}</Pill>} outline={i === 0 ? undefined : c.tone === 'muted' ? undefined : c.tone}>
+            <DeckCard key={x.key} icon={c.icon} iconTone={c.tone} eyebrow={`#${i + 1}`} action={<Pill tone={c.tone}>{c.word}</Pill>} outline={c.tone}>
               <p className="text-lg font-semibold leading-snug tracking-tight">{x.text}</p>
               {x.href && <CardLink href={x.href} className="mt-4">{x.linkLabel ?? 'Lihat detail'}</CardLink>}
             </DeckCard>
@@ -110,7 +110,7 @@ function Findings({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
 
 function Block({ icon, title, pill, link, children }: { icon: LucideIcon; title: string; pill?: React.ReactNode; link?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <DeckCard icon={icon} iconTone="info" title={<span className="inline-flex items-center gap-2">{title} {pill}</span>} action={link}>
+    <DeckCard icon={icon} iconTone="info" title={<>{title}{pill && <span className="ml-2 inline-flex align-middle">{pill}</span>}</>} action={link}>
       {children}
     </DeckCard>
   )
@@ -126,16 +126,18 @@ function PaperBlock({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
         <NoData s={s}>Belum ada preset paper di minggu ini.</NoData>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
-            <BigNumber label="Transaksi" value={formatCount(s.trades_week ?? 0)} hint="minggu ini" />
-            <BigNumber label="Aktif" value={formatCount(rows.filter((p) => p.active).length)} hint={`dari ${rows.length} preset`} />
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 xl:grid-cols-4">
+            <BigNumber size="sm" label="Transaksi" value={formatCount(s.trades_week ?? 0)} hint="minggu ini" />
+            <BigNumber size="sm" label="Aktif" value={formatCount(rows.filter((p) => p.active).length)} hint={`dari ${rows.length} preset`} />
             <BigNumber
+              size="sm"
               label="Terbaik"
               value={s.best ? formatPct(s.best.week_return_pct, { digits: 1, signed: true }) : '—'}
               tone={signTone(s.best?.week_return_pct)}
               hint={s.best?.preset ?? 'belum ada transaksi'}
             />
             <BigNumber
+              size="sm"
               label="Terburuk"
               value={s.worst ? formatPct(s.worst.week_return_pct, { digits: 1, signed: true }) : '—'}
               tone={signTone(s.worst?.week_return_pct)}
@@ -409,11 +411,11 @@ function LedgerBlock({ r, isAdmin }: { r: WeeklyReport; isAdmin: boolean }) {
         <div className="space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Minggu ini · {formatCount(s.signals_week ?? 0)} sinyal</div>
+              <div className="text-xs font-medium text-muted-foreground">Minggu ini · {formatCount(s.signals_week ?? 0)} sinyal</div>
               {counts(s.counts_week)}
             </div>
             <div className="space-y-2.5">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Keseluruhan</div>
+              <div className="text-xs font-medium text-muted-foreground">Keseluruhan</div>
               {counts(s.counts_overall)}
             </div>
           </div>
@@ -613,7 +615,7 @@ export function WeeklyReportView() {
         <>
           <div className="flex flex-wrap items-end justify-between gap-4 break-inside-avoid">
             <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-info">Laporan mingguan</div>
+              <div className="text-xs font-medium text-info">Laporan mingguan</div>
               <h2 className="font-display mt-1 text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">{weekLabel(r)}</h2>
               <p className="mt-1 text-[15px] text-muted-foreground">{weekPeriod(r)}</p>
             </div>

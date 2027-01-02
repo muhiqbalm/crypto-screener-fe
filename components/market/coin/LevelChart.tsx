@@ -15,11 +15,11 @@ type Tone = 'sl' | 'entry' | 'close' | 'tp' | 'typical'
 interface Level { key: string; tone: Tone; label: string; price: number; dashed?: boolean; fromX?: number; noTag?: boolean }
 
 const TONE: Record<Tone, { line: string; tag: string; text: string }> = {
-  sl: { line: 'stroke-bearish', tag: 'fill-bearish', text: 'fill-white' },
-  entry: { line: 'stroke-info', tag: 'fill-info', text: 'fill-background' },
+  sl: { line: 'stroke-bearish-fill', tag: 'fill-bearish', text: 'fill-bearish-foreground' },
+  entry: { line: 'stroke-info', tag: 'fill-info', text: 'fill-brand-foreground' },
   close: { line: 'stroke-muted-foreground', tag: 'fill-muted', text: 'fill-foreground' },
-  tp: { line: 'stroke-bullish', tag: 'fill-bullish', text: 'fill-background' },
-  typical: { line: 'stroke-bullish', tag: 'fill-card', text: 'fill-bullish' },
+  tp: { line: 'stroke-bullish-fill', tag: 'fill-bullish', text: 'fill-bullish-foreground' },
+  typical: { line: 'stroke-bullish-fill', tag: 'fill-card', text: 'fill-bullish' },
 }
 
 const bare = (v: number) => formatPrice(v).replace('$', '')
@@ -148,7 +148,7 @@ export function LevelChart({ d, height = 420 }: { d: OutlookDetail; height?: num
             const top = view.y(Math.max(o, c))
             const bh = Math.max(1, view.y(Math.min(o, c)) - top)
             return (
-              <g key={t} className={up ? 'fill-bullish stroke-bullish' : 'fill-bearish stroke-bearish'}>
+              <g key={t} className={up ? 'fill-bullish-fill stroke-bullish-fill' : 'fill-bearish-fill stroke-bearish-fill'}>
                 <line x1={x} x2={x} y1={view.y(h)} y2={view.y(l)} strokeWidth={1} />
                 <rect x={x - bw / 2} y={top} width={bw} height={bh} strokeWidth={0} />
               </g>

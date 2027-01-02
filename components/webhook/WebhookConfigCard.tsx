@@ -57,7 +57,7 @@ function FieldRow({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[13px] font-medium uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
       <div className="flex items-center gap-2">
         <div
           className={`min-w-0 flex-1 break-all rounded-xl border border-input bg-muted/30 px-4 py-2.5 font-mono text-[15px] select-all ${
@@ -207,7 +207,6 @@ export function WebhookConfigCard() {
 
   return (
     <Card className="overflow-hidden rounded-3xl">
-      <div className={`h-0.5 w-full ${isActive ? 'bg-bullish' : 'bg-muted'}`} aria-hidden="true" />
       <Header status={<StatusPill kind="live" size="xs" />} />
 
       <CardContent className="space-y-5 px-6 pb-6">

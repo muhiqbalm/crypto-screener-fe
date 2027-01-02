@@ -1,11 +1,33 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { ThemeProvider } from 'next-themes'
 import { HubTabs } from './HubTabs'
 import { SidebarNav } from './SidebarNav'
+import { ThemeToggle } from './ThemeToggle'
 import { fearGreed, fundingInfo, largeFlow, ribbonSentence, traderStance } from './market-ribbon-logic'
 
 let mockPath = '/lab/leaderboard'
 vi.mock('next/navigation', () => ({ usePathname: () => mockPath }))
+
+describe('ThemeToggle', () => {
+  it('switches dark ↔ light and remembers the choice in this browser', () => {
+    localStorage.clear()
+    render(
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="crypto-screener-theme">
+        <ThemeToggle />
+      </ThemeProvider>,
+    )
+    // dark is the default, so the button offers light
+    fireEvent.click(screen.getByRole('button', { name: 'Ganti ke tema terang' }))
+    expect(document.documentElement).toHaveClass('light')
+    expect(localStorage.getItem('crypto-screener-theme')).toBe('light')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ganti ke tema gelap' }))
+    expect(document.documentElement).toHaveClass('dark')
+    expect(document.documentElement).not.toHaveClass('light')
+    expect(localStorage.getItem('crypto-screener-theme')).toBe('dark')
+  })
+})
 
 describe('HubTabs', () => {
   it('marks the tab of the current path (max 3)', () => {

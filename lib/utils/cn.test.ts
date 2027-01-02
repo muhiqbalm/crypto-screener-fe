@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { cn } from './cn'
 
 describe('cn', () => {
-  it('keeps the text colour next to text-glow', () => {
-    expect(cn('text-bearish', 'text-glow')).toBe('text-bearish text-glow')
-    expect(cn('text-glow', 'text-bullish')).toBe('text-glow text-bullish')
+  it('keeps the tinted pill utility next to other classes', () => {
+    expect(cn('rounded-full text-sm', 'pill-on')).toBe('rounded-full text-sm pill-on')
   })
 
-  it('keeps the ring colour next to ring-gradient', () => {
-    expect(cn('ring-1 ring-primary', 'ring-gradient')).toBe('ring-1 ring-primary ring-gradient')
+  it('merges our own colour tokens like Tailwind colours', () => {
+    expect(cn('border bg-card', 'border-edge')).toBe('border bg-card border-edge')
+    expect(cn('bg-bullish', 'bg-bullish-fill')).toBe('bg-bullish-fill')
   })
 
   it('treats the custom 2xs/3xs sizes as font sizes, not colours', () => {

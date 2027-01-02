@@ -26,7 +26,7 @@ export function Sparkline({ values, width = 96, height = 28, className }: { valu
   if (!pts) return <span className="text-xs text-muted-foreground">—</span>
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={cn('overflow-visible', className)} role="img" aria-label={up ? 'naik 30 hari' : 'turun 30 hari'}>
-      <polyline points={pts} fill="none" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className={up ? 'stroke-bullish' : 'stroke-bearish'} />
+      <polyline points={pts} fill="none" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className={up ? 'stroke-bullish-fill' : 'stroke-bearish-fill'} />
     </svg>
   )
 }

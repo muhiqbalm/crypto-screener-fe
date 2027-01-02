@@ -109,7 +109,7 @@ export function IndicatorList({ blocks, indicators, errors, onAdd, onChange, onR
       )}
 
       <div className="px-3 py-2">
-        <p className="px-1 pb-1 text-2xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <p className="px-1 pb-1 text-2xs font-medium text-muted-foreground">
           Tambah {full && `(maksimal ${MAX_INDICATORS})`}
         </p>
         {catalogFailed && <p className="px-1 py-2 text-2xs text-warn">Daftar indikator gagal dimuat. Coba muat ulang halaman.</p>}

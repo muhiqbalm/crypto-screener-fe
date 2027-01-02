@@ -159,7 +159,7 @@ export function CompareView() {
               <table className="w-full min-w-[600px] text-sm">
                 <thead className="border-b border-border bg-muted/40">
                   <tr>
-                    <th className="h-12 px-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Angka</th>
+                    <th className="h-12 px-4 text-left text-xs font-medium text-muted-foreground">Angka</th>
                     {runs.map((r, i) => (
                       <th key={String(r.id)} className="h-12 px-4 text-right text-xs font-semibold text-muted-foreground">
                         <span className="inline-flex items-center gap-1.5">
@@ -173,7 +173,7 @@ export function CompareView() {
                 <tbody className="divide-y divide-border/50">
                   {(['full', 'holdout'] as const).map((g) => [
                     <tr key={g} className="bg-muted/20">
-                      <td colSpan={runs.length + 1} className={cn('h-[52px] px-4 text-2xs font-bold uppercase tracking-wide', g === 'holdout' ? 'text-lab' : 'text-muted-foreground')}>
+                      <td colSpan={runs.length + 1} className={cn('h-[52px] px-4 text-2xs font-medium', g === 'holdout' ? 'text-lab' : 'text-muted-foreground')}>
                         {g === 'full' ? 'Seluruh periode' : 'Data baru (holdout)'}
                       </td>
                     </tr>,
@@ -203,7 +203,7 @@ export function CompareView() {
                 <table className="w-full min-w-[600px] text-sm">
                   <thead className="border-b border-border bg-muted/40">
                     <tr>
-                      <th className="h-12 px-4 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">Syarat</th>
+                      <th className="h-12 px-4 text-left text-xs font-medium text-muted-foreground">Syarat</th>
                       {runs.map((r) => <th key={String(r.id)} className="num h-12 px-4 text-left text-xs font-semibold text-muted-foreground">{runLabel(r)}</th>)}
                     </tr>
                   </thead>

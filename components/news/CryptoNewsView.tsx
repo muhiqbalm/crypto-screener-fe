@@ -33,8 +33,8 @@ import type { NewsItem } from '@/lib/api/types/intel'
 import { FearGreedCard } from './FearGreedCard'
 
 const TONE_STYLE: Record<HeadlineTone, { Icon: typeof TrendingUp; variant: 'bullish' | 'bearish' | 'muted'; bar: string }> = {
-  positif: { Icon: TrendingUp, variant: 'bullish', bar: 'bg-bullish' },
-  negatif: { Icon: TrendingDown, variant: 'bearish', bar: 'bg-bearish' },
+  positif: { Icon: TrendingUp, variant: 'bullish', bar: 'bg-bullish-fill' },
+  negatif: { Icon: TrendingDown, variant: 'bearish', bar: 'bg-bearish-fill' },
   netral: { Icon: Minus, variant: 'muted', bar: 'bg-muted-foreground/50' },
 }
 

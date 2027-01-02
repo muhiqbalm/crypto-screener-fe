@@ -7,7 +7,7 @@ import { formatPct } from '@/lib/utils/format'
 import type { KpiDelta } from '@/components/ui/kpi'
 
 /**
- * KPI tile: uppercase label, big tabular number (30px+), optional delta,
+ * KPI tile: small label, big tabular number (30px+), optional delta,
  * hint line and sparkline. `valueClassName` takes a tone such as
  * signClass(v) or 'text-bullish'. For icon chips, links and count-up use
  * <KpiTile> (components/ui/kpi.tsx).

@@ -251,7 +251,7 @@ function LiveSignalCard({
           <div className="divide-y divide-border/40">
             <div className="pb-2">
               {pos ? (
-                <Row label="Posisi simulasi" className={cn('font-bold uppercase', isLong(pos.side) ? 'text-bullish' : 'text-bearish')}>
+                <Row label="Posisi simulasi" className={cn('font-bold', isLong(pos.side) ? 'text-bullish' : 'text-bearish')}>
                   {isLong(pos.side) ? 'LONG' : 'SHORT'}
                 </Row>
               ) : (

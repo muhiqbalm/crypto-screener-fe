@@ -118,7 +118,7 @@ export function RunStep({
             aria-describedby="run-validate-hint"
             className={cn(
               'h-14 w-full gap-2.5 rounded-full px-6 text-lg font-bold [&_svg]:size-5',
-              !validateOff && 'shadow-[0_10px_32px_-8px] shadow-primary/60 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5',
+              !validateOff && 'motion-safe:transition-transform motion-safe:hover:-translate-y-0.5',
             )}
           >
             {pendingMode === 'validate' ? <Loader2 className="animate-spin" /> : <ShieldCheck />}
